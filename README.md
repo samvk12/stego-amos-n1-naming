@@ -1,0 +1,1 @@
+# stego-amos-n1-naming
