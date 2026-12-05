@@ -1,0 +1,13 @@
+# Install PyTorch first for your platform (CPU wheel shown in README).
+torch
+torchvision
+open_clip_torch
+timm
+transformers
+huggingface_hub
+nibabel
+numpy
+scipy
+scikit-learn
+threadpoolctl
+pillow

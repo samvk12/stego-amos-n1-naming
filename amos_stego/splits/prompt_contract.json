@@ -1,0 +1,40 @@
+{
+  "crop": "112x112 native windowed; nearest integer centre; zero pad; resize224 bilinear antialias and BiomedCLIP mean/std once",
+  "liver_prompts": [
+    "an axial abdominal CT image showing the liver",
+    "an axial abdominal CT image showing the spleen",
+    "an axial abdominal CT image showing the kidney",
+    "an axial abdominal CT image showing the stomach",
+    "an axial abdominal CT image showing the pancreas",
+    "an axial abdominal CT image showing the gallbladder",
+    "an axial abdominal CT image showing the aorta",
+    "an axial abdominal CT image showing the vertebra",
+    "an axial abdominal CT image showing the muscle",
+    "an axial abdominal CT image showing the subcutaneous fat",
+    "an axial abdominal CT image showing the bowel",
+    "an axial abdominal CT image showing the lung",
+    "an axial abdominal CT image showing the heart",
+    "an axial abdominal CT image showing the rib",
+    "an axial abdominal CT image showing the air"
+  ],
+  "normalization": "image/text embeddings L2 normalized; average 200 image embeddings then L2 normalize; population z across K",
+  "spleen_prompt_override": "an axial CT image of the abdomen showing the spleen",
+  "weight_sha256": "52cc993c5c5ff962bd0c60931874bc001e7e9b41666a385530f4a036294576be",
+  "words": [
+    "liver",
+    "spleen",
+    "kidney",
+    "stomach",
+    "pancreas",
+    "gallbladder",
+    "aorta",
+    "vertebra",
+    "muscle",
+    "subcutaneous fat",
+    "bowel",
+    "lung",
+    "heart",
+    "rib",
+    "air"
+  ]
+}

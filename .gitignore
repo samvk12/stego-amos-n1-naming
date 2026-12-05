@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+work/
+data/
+cache/
+logs_*.txt
+.venv*/

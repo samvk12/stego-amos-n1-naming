@@ -1,0 +1,9 @@
+{
+  "cases": 10,
+  "liver_iou": 53.51504362817241,
+  "liver_dice": 68.53236866940694,
+  "spleen_iou": 6.2382070148827236,
+  "spleen_dice": 11.4456972166831,
+  "miou_liver_spleen": 29.876625321527566,
+  "mean_dice_liver_spleen": 39.98903294304502
+}
