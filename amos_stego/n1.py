@@ -304,3 +304,45 @@ def run_calibrated(all_folds, n_eval, data_root, cache, heads_dir, out, k=32, he
     (out / "per_case.json").write_text(json.dumps(records, indent=2))
     (out / "summary.json").write_text(json.dumps(result, indent=2))
     return result
+
+
+def organ_sets_split(z, tau_liver, tau_spleen):
+    """organ_sets with a separate threshold per organ (same lean rule, never shared)."""
+    zl, zs = z[:, 0], z[:, 15]
+    lean_liver = zl >= zs
+    liver = {int(c) for c in np.flatnonzero(lean_liver & (zl >= tau_liver))}
+    spleen = {int(c) for c in np.flatnonzero(~lean_liver & (zs >= tau_spleen))}
+    if not liver:
+        liver = {int(next(c for c in np.argsort(-zl) if c not in spleen))}
+    if not spleen:
+        spleen = {int(next(c for c in np.argsort(-zs) if c not in liver))}
+    return liver, spleen
+
+
+def rescore_per_organ(all_folds, n_eval, data_root, cache, heads_dir, out, head, taus=TAUS):
+    """Per-organ naming thresholds chosen on CALIBRATION cases only (liver tau by calibration
+    liver IoU, spleen tau by calibration spleen IoU), reusing the saved centres and N1 z-scores
+    of run_calibrated. Evaluation cases are scored once with the chosen pair."""
+    out = Path(out)
+    rows = []
+    for f in sorted(all_folds):
+        encode = make_encoder(head, heads_dir, f)
+        centres, z = np.load(out / f"fold{f}_centres.npy"), np.load(out / f"fold{f}_N1_z.npy")
+        for i, c in enumerate(all_folds[f]):
+            meta, body, ids = case_ids(encode, centres, cache, c)
+            lab = data.load_label(data_root, c, meta["rule"])
+            for tl in taus:
+                for ts in taus:
+                    ls, ss = organ_sets_split(z, tl, ts)
+                    rows.append(dict(case=c, fold=f, role="eval" if i < n_eval else "calib", tau_liver=tl, tau_spleen=ts,
+                                     **score_ids(meta, body, ids, lab, ls, ss)))
+    def calib(organ, key, t):
+        return np.mean([r[f"{organ}_iou"] for r in rows if r["role"] == "calib" and r[key] == t])
+    order = lambda t: -t if np.isfinite(t) else -99
+    tl = max(taus, key=lambda t: (calib("liver", "tau_liver", t), order(t)))
+    ts = max(taus, key=lambda t: (calib("spleen", "tau_spleen", t), order(t)))
+    chosen = [r for r in rows if r["role"] == "eval" and r["tau_liver"] == tl and r["tau_spleen"] == ts]
+    result = dict(head=head, chosen_tau_liver=tl, chosen_tau_spleen=ts, eval=summarize(chosen))
+    (out / "per_case_per_organ.json").write_text(json.dumps(rows, indent=2))
+    (out / "summary_per_organ.json").write_text(json.dumps(result, indent=2))
+    return result
