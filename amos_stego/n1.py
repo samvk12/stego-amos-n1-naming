@@ -32,7 +32,17 @@ _CROP_CACHE = {}  # (case, z, iy, ix) -> 512-d crop embedding, shared by all arm
 
 
 def make_encoder(kind, heads_dir, fold):
-    """Patch encoder for one fold: encode(tokens, body, slice_ids) -> (len(ids)*784, d) codes."""
+    """Patch encoder for one fold: encode(tokens, body, slice_ids) -> (len(ids)*784, d) codes.
+    '<head>+cpos<lam>' appends lam * (body-normalized x, y - 0.5) to the L2-normalized codes,
+    i.e. position enters only the clustering step (the head's training is unchanged)."""
+    if "+cpos" in kind:
+        base, lam = kind.split("+cpos")
+        inner, lam = make_encoder(base, heads_dir, fold), float(lam)
+        def encode(tok, body, ix):
+            c = normalize(inner(tok, body, ix))
+            p = np.concatenate([positions.grid_positions(body[i]) for i in ix]) - 0.5
+            return np.concatenate([c, lam * p], axis=1).astype(np.float32)
+        return encode
     flat = lambda y: y.permute(0, 2, 3, 1).reshape(-1, y.shape[1]).numpy()
     if kind == "frozen":   # no head: cluster the frozen 768-d BiomedCLIP tokens directly
         return lambda tok, body, ix: flat(features.tensor(tok, ix))
