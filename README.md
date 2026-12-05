@@ -2,11 +2,25 @@
 
 Annotation-free liver and spleen segmentation on AMOS CT:
 
-**frozen BiomedCLIP → STEGO P1 head → spherical K-means → N1 text-prompt cluster naming**
+**frozen BiomedCLIP → relation-preserving distillation head → position-aware K-means → text-prompt cluster naming → refinement**
 
-BiomedCLIP's text prompts are used **only** to decide which cluster is liver and which is spleen. No labels are used to build the masks; they are read only for scoring.
+- **No labels, no pseudo-labels.** Masks are built without annotations. BiomedCLIP's text prompts are used only to decide which clusters are liver and which are spleen.
+- **Where labels are used:** only to choose settings on held-out calibration cases, and to score the evaluation cases.
+- **Origin:** this started as a runnable, AMOS-only reimplementation of the N1 pipeline from the Stego-Chaos project (`audit/p1_cosine_n1`). It runs from a fresh clone on CPU and downloads only what it needs.
 
-This is a runnable, AMOS-only reimplementation of the N1 pipeline from the Stego-Chaos project (`audit/p1_cosine_n1`). It runs from a fresh clone on CPU and downloads only what it needs.
+## Headline result
+
+20 AMOS evaluation cases (4 per original fold, never used for tuning; 5-fold out-of-fold; every third slice; IoU and Dice pooled per case). mIoU and mean Dice average liver and spleen.
+
+| Liver IoU / Dice | Spleen IoU / Dice | **mIoU** | **mean Dice** |
+|---:|---:|---:|---:|
+| 61.13 / 74.78 | 50.95 / 65.79 | **56.04** | **70.29** |
+
+For comparison, the starting point (the original N1 design with a STEGO head, K=32 and one cluster per organ) scored mIoU 29.88 / mean Dice 39.99 on 10 of these cases.
+
+![Final pipeline examples](results/figures/final_pipeline_examples.png)
+
+Columns: raw CT, ground truth, prediction, and the K=128 cluster map with the text-named clusters outlined. Rows 1–3 are typical and good cases. Row 4 (fold 4) is a failure case, discussed under [Known gaps](#known-gaps).
 
 ## Quick start
 
@@ -22,20 +36,24 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-```bash
-.venv/bin/python -m amos_stego.run --cases-per-fold 2 --work work
-```
+Reproduce the headline result (25 cases: 5 per fold, of which 4 are scored and 1 is used for calibration):
 
 ```bash
-.venv/bin/python -m amos_stego.visualize --work work --case amos_0038:78 --case amos_0009:36
+.venv/bin/python -m amos_stego.final --work work25
+```
+
+Draw the figure:
+
+```bash
+.venv/bin/python -m amos_stego.visualize_final --work work25 --case amos_0038:78 --case amos_0009:36 --case amos_0006:78 --case amos_0051:78
 ```
 
 **What the run does:**
-- **Picks a subset:** the first `--cases-per-fold` cases of each of the original 5 AMOS development folds (`amos_stego/splits/`). Every case is scored by models fitted without it.
+- **Picks a subset:** the first `--cases-per-fold` cases of each of the original 5 AMOS development folds (`amos_stego/splits/`).
 - **Downloads only those cases:** image and label members are extracted from the public `amos22.zip` on Zenodo (record 7155725, CC-BY-4.0) through HTTP range requests, about 20–30 MB per case.
 - **Downloads BiomedCLIP once** from the Hugging Face hub (`microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224`).
-- **Writes everything under `work/`**, and every step resumes if interrupted. The N1 step saves each fold as it finishes.
-- **Cost:** on 4 CPU cores, the 10-case run takes a few hours. Feature extraction is about 0.7 s per slice, and N1 naming embeds 6,400 image crops per fold.
+- **Writes everything under `--work`**, and every step resumes if interrupted.
+- **Cost:** on 4 CPU cores, roughly half a day from scratch, mostly feature extraction (about 0.7 s per slice, 4× that for the 56×56 grid) and N1 crop embedding (6,400 crops per fold).
 
 ## Pipeline
 
@@ -43,76 +61,109 @@ python3 -m venv .venv
    - Orientation: canonical axial orientation from the NIfTI affine, with no resampling. Image right is the patient's left.
    - Intensity: HU window [-150, 250], quantized to uint16.
    - Crop: an intensity body box (×1.1 square), resized to 448, with BiomedCLIP normalization.
-2. **Frozen features:** BiomedCLIP ViT-B/16 final-block LayerNorm patch tokens, L2-normalized, giving 28×28×768 (`amos_stego/features.py`).
-3. **STEGO P1 head:** a fresh head per fold, trained on that fold's training cases using every third slice (`amos_stego/train_p1.py`, with `src2/` reused unchanged from the original).
-   - Architecture: 768→70 linear plus 768→768→70 nonlinear branch, Dropout2d 0.1.
-   - Loss: STEGO correspondence loss with self, adjacent-slice and random terms.
-   - Optimizer: seed 0, batch 16, 500 updates, Adam 5e-4.
-   - Inference: the nonlinear branch.
-4. **Spherical K-means, K=32** on normalized head codes (64 random patches per training slice; mini-batch, 8 epochs).
-5. **N1 naming** (`amos_stego/n1.py`):
-   - For each cluster, take the 200 training-case body patches with the highest cosine to its centre.
-   - Crop 112 px of CT around each, resize to 224, and embed with BiomedCLIP's image encoder. Average the embeddings.
-   - Score against 16 fixed prompts (`amos_stego/splits/prompt_contract.json`) and z-score each prompt across clusters.
-   - Liver is the cluster with the highest z-score for prompt 0; spleen, for prompt 15.
-6. **Prediction and scoring:** nearest-cosine cluster per patch, drawn back at full resolution (nearest neighbour). IoU and Dice are pooled over each case's pixels, on every third slice.
+2. **Frozen features:** BiomedCLIP ViT-B/16 final-block LayerNorm patch tokens, L2-normalized, giving 28×28×768 (`features.py`).
+3. **Distillation head, RP-MSE** (`train_rp.py`): STEGO's head architecture (768→70 linear plus 768→768→70 nonlinear branch, Dropout2d 0.1), trained per fold with no labels.
+   - **Loss:** the head's cosine similarities between patches must match frozen BiomedCLIP's (relation-preserving distillation). Relations cover 128 body patches per slice, across all 16 slices of a batch, within and across images.
+   - **Budget, same as STEGO P1:** 500 updates, batch 16, Adam 5e-4, seed 0.
+   - **Input:** BiomedCLIP features only; the head doesn't see position.
+4. **Position-aware clustering** (`n1.py`): spherical K-means, **K=128**, on `[normalized head code, λ·(body-normalized x, y) − 0.5]` with λ=1. The coordinates are generic, computed from the body outline (`positions.py`), not from labels or organ rules.
+5. **Text-prompt naming of several clusters per organ** (`n1.py`, N1 rule):
+   - **Crops:** for each cluster, the training-case body patches closest to its centre (6,400 crops per fold) are cropped and embedded with BiomedCLIP's image encoder.
+   - **Scoring:** the embeddings are compared with 16 fixed prompts (`splits/prompt_contract.json`) and z-scored across clusters.
+   - **Assignment:** each cluster leans to liver or spleen, whichever z-score is higher, and joins that organ if its z-score passes τ. Thresholds are per organ: liver 1.5, spleen 2.5.
+   - **Constraints:** liver and spleen never share a cluster, and patches outside the body are background.
+6. **Refinement** (`refine.py`, label-free, fixed in advance):
+   - **56×56 grid:** four 448 crops shifted by half a patch are interleaved into a 56×56 token grid. Heads, centres and names are reused unchanged.
+   - **Guided-filter rendering:** organ masks are smoothed with the CT slice as guide (box 17 px, ε 0.01, threshold 0.5).
+   - **Cleanup:** per-slice hole filling, then the largest 3D connected component per organ.
 
-Labels are blocked (`src2.utils.labels_closed()`) during feature extraction, training, clustering and naming.
+Labels are blocked (`src2.utils.labels_closed()`) during feature extraction, head training, clustering and naming.
 
-## Current results (10 cases: 2 per fold, 5-fold out-of-fold)
+## How the settings were chosen
 
-| Liver IoU | Liver Dice | Spleen IoU | Spleen Dice | mIoU (liver, spleen) | mean Dice |
-|---:|---:|---:|---:|---:|---:|
-| 53.52 | 68.53 | 6.24 | 11.45 | 29.88 | 39.99 |
+All choices used only the 5 calibration cases (case 5 of each fold). The 20 evaluation cases were scored once.
 
-Per-case values and the clusters N1 chose are in `results/n1/`. The original full-scale result (128 cases, with a head and centres trained on CHAOS) was liver 65.02 / spleen 5.19 IoU, mIoU 35.11.
+**Stage 1, encoder at K=32.** Ranked by the calibration cluster ceiling: the mean liver/spleen IoU of the best possible cluster set, using labels diagnostically (`select.py`).
 
-![N1 examples](results/figures/n1_examples.png)
+| Encoder | Ceiling |
+|---|---:|
+| frozen BiomedCLIP | 34.0 |
+| RP-MSE | 33.9 |
+| frozen + position at clustering, λ = 0.5 / 1 / 2 | 34.6 / **38.1** / 27.2 |
+| RP-MSE + position at clustering, λ = 0.5 / 1 / 2 | 34.2 / **37.9** / 27.0 |
+| position inside the head's distillation target (`rp-pos`, α = 0 / 0.25 / 0.5 / 0.75) | 33.8 / 28.2 / 11.5 / 12.0 |
 
-## Experiment: relation-preserving head instead of STEGO's loss
+Position helps only when added at the clustering step. Inside the distillation target, it breaks the codes into spatial blocks.
 
-**Question:** STEGO's loss turns each frozen-feature pixel relationship into a thresholded attract/repel signal, clipped at zero. Does a head trained to *preserve* the frozen relationships give better N1 segmentation?
+**Ceiling by K** (calibration):
 
-**Arms:** all four use the same features, folds, seeds, training budget, K=32 spherical K-means, N1 naming and scoring. Only the patch encoder changes.
-
-| Arm | Encoder |
-|---|---|
-| Frozen | no head; cluster the frozen 768-d BiomedCLIP tokens |
-| STEGO P1 | STEGO head with STEGO's correspondence loss (`train_p1.py`) |
-| RP-KL | same STEGO head architecture, new loss: each patch's softmax similarity distribution over all other patches (τ = 0.1) must match the frozen one (`train_rp.py`) |
-| RP-MSE | same head, new loss: the cosine-similarity matrix must match the frozen one |
-
-**How the RP heads are trained:** 128 body patches are sampled per slice. Relations are taken over the whole batch, across images as well as within them. The teacher relations come from clean frozen tokens, and the loss is applied to the branch used at inference. No labels are used. All settings were fixed before any result was seen.
-
-**Results** (10 cases, 5-fold out-of-fold, every third slice; `results/comparison.md`):
-
-| Arm | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice | folds where liver and spleen got the same cluster |
-|---|---:|---:|---:|---:|---:|
-| Frozen (no head) | 48.52 / 63.81 | 8.22 / 14.43 | 28.37 | 39.12 | 3/5 |
-| STEGO P1 | 53.52 / 68.53 | 6.24 / 11.45 | 29.88 | 39.99 | 4/5 |
-| RP-KL | 50.63 / 66.76 | 7.78 / 13.78 | 29.21 | 40.27 | 2/5 |
-| RP-MSE | 52.38 / 68.40 | 8.08 / 14.55 | **30.23** | **41.47** | 3/5 |
-
-Against STEGO, case by case: RP-MSE changes mIoU by +0.36 points (5/10 cases better) and RP-KL by −0.67 (5/10). Setting patches outside the body to background changes these numbers by at most 0.15. All four arms are within about 2 mIoU points, which is within noise for 10 cases.
-
-**Diagnostics** (patch level, held-out cases; `results/diagnostics_arms.json`). The probe and best-cluster columns use labels and are diagnostic only.
-
-| Arm | relation r | probe liver / spleen | best single cluster, liver / spleen | spleen clusters >5% |
+| Encoder | K=32 | K=64 | K=128 | K=256 |
 |---|---:|---:|---:|---:|
-| Frozen | 1.000 | 70.3 / 57.6 | 52.5 / 12.7 | 2.6 |
-| STEGO P1 | 0.709 | 50.5 / 27.4 | 54.7 / 8.5 | 3.0 |
-| RP-KL | 0.995 | 63.0 / 43.1 | 52.2 / 12.3 | 2.1 |
-| RP-MSE | 0.991 | 61.5 / 39.9 | 54.1 / 11.4 | 2.4 |
+| frozen + position (λ=1) | 38.1 | 46.0 | 54.7 | 60.2 |
+| **RP-MSE + position (λ=1)** | 37.9 | 44.2 | **56.5** | **61.3** |
 
-The relation r column is the correlation between frozen and head similarities. The probe columns are linear-probe IoU, showing how much liver and spleen information the codes carry.
+**Stage 2, K.** With real N1 naming on calibration cases, K=128 beat K=256 (47.7 vs 40.7 mIoU). At K=256 each cluster gets only 25 crops, and text naming becomes unreliable.
 
-**Interpretation:**
-- **The change works as designed.** The RP heads keep the frozen relationships almost perfectly (r ≈ 0.99, against 0.71 for STEGO). They retain far more liver and spleen information (spleen probe 40–43, against 27 for STEGO), though less than the frozen features (58): the 70-d bottleneck still loses some.
-- **The final scores barely move.** In every arm, the best single cluster for spleen reaches only about 8–13 IoU. No whole-image K=32 cluster isolates the spleen, so no naming rule can do better. A head that faithfully preserves the frozen relations also inherits the frozen features' clustering problem: liver and spleen are close neighbours in that space.
-- **STEGO's distortion has a trade-off.** It sharpens the liver cluster (best liver arm, 53.5) while destroying spleen information.
-- **What would move the needle is downstream of the head:** separating liver from spleen during clustering (position-aware features as in Round 36, larger K with more than one cluster per organ), and a stronger spleen-naming rule.
+**Per-organ thresholds:** τ liver = 1.5 and τ spleen = 2.5, each chosen by its own organ's IoU on the calibration cases.
 
-Reproduce:
+**Refinement:** the full refinement scored best on calibration cases too (53.1, against 47.7–51.3 for the partial variants).
+
+## Results step by step (20 evaluation cases)
+
+| Step | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice |
+|---|---:|---:|---:|---:|
+| RP-MSE + position, K=128, shared τ | 55.36 / 70.01 | 33.37 / 48.44 | 44.36 | 59.22 |
+| + per-organ τ | 56.35 / 71.19 | 43.88 / 59.58 | 50.11 | 65.38 |
+| + guided rendering | 59.62 / 73.76 | 48.53 / 63.80 | 54.08 | 68.78 |
+| + 3D cleanup | 59.90 / 73.86 | 48.94 / 64.16 | 54.42 | 69.01 |
+| **+ 56×56 fine grid (final)** | **61.13 / 74.78** | **50.95 / 65.79** | **56.04** | **70.29** |
+
+Detailed outputs are in `results/pos_calibrated/`:
+- selection tables and cluster ceilings
+- the N1 z-scores for each fold
+- per-stage summaries and per-case scores
+
+## Known gaps
+
+- **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.
+- **Parts of the liver are missed.** The left lobe and the front of the liver often fall into clusters that text naming doesn't select. The largest-component cleanup can also drop a separately connected lobe.
+- **The clusters cap accuracy.** At K=128, the best possible cluster choice on calibration cases is about 56, and the final calibration score (53.1) is close to it. Further gains need better clusters, not only better naming.
+- **The distillation head adds little over frozen features so far.** The cluster ceilings differ by about 1–2 points in either direction (table above). Running frozen + position through the full final pipeline is the outstanding ablation.
+- **Evidence limits:**
+  - Per-organ thresholds were proposed after seeing stage-2 evaluation numbers (their values were still chosen on calibration cases).
+  - It's one seed, 20 evaluation cases from the AMOS development set, every third slice, and the locked AMOS test set hasn't been used.
+
+## Earlier experiments
+
+### Starting point: N1 with a STEGO head (10 cases, 2 per fold)
+
+frozen BiomedCLIP → STEGO P1 head (`train_p1.py`, `src2/` reused unchanged; STEGO correspondence loss) → spherical K-means, K=32 → N1 naming with one cluster per organ → nearest-neighbour rendering.
+
+| Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice |
+|---:|---:|---:|---:|
+| 53.52 / 68.53 | 6.24 / 11.45 | 29.88 | 39.99 |
+
+In 4 of 5 folds, liver and spleen got the same cluster. In 4 of 10 cases, the "spleen" cluster was mostly outside the body. Per-case values are in `results/n1/`; figure: `results/figures/n1_examples.png`.
+
+```bash
+python -m amos_stego.run --cases-per-fold 2 --head stego
+```
+
+### Relation-preserving head instead of STEGO's loss (10 cases)
+
+Same features, folds, seeds, training budget, K=32 and N1 naming; only the head's loss changes. STEGO's loss turns each frozen-feature relationship into a thresholded attract/repel signal. RP-KL and RP-MSE preserve the relationships: KL on per-patch similarity distributions, MSE on the cosine matrix.
+
+| Arm | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice | relation r | spleen probe |
+|---|---:|---:|---:|---:|---:|---:|
+| Frozen (no head) | 48.52 / 63.81 | 8.22 / 14.43 | 28.37 | 39.12 | 1.000 | 57.6 |
+| STEGO P1 | 53.52 / 68.53 | 6.24 / 11.45 | 29.88 | 39.99 | 0.709 | 27.4 |
+| RP-KL | 50.63 / 66.76 | 7.78 / 13.78 | 29.21 | 40.27 | 0.995 | 43.1 |
+| RP-MSE | 52.38 / 68.40 | 8.08 / 14.55 | 30.23 | 41.47 | 0.991 | 39.9 |
+
+- **Relation r:** correlation between the frozen and head similarities.
+- **Spleen probe:** linear-probe IoU, a diagnostic only, showing how much spleen information the codes carry.
+
+The relation-preserving heads keep the frozen relationships (r ≈ 0.99) and far more spleen information than STEGO. But at K=32 no cluster isolated the spleen in any arm, so final scores stayed within noise. That pointed to the changes above: position at clustering, more clusters, and several clusters per organ. Full tables are in `results/comparison.md` and `results/diagnostics_arms.json`.
 
 ```bash
 python -m amos_stego.run --cases-per-fold 2 --head stego frozen rp-kl rp-mse
@@ -126,68 +177,9 @@ python -m amos_stego.diagnose
 python -m amos_stego.compare
 ```
 
-## Improved pipeline: position-aware clustering, multi-cluster text naming, refinement
+## Differences from the original N1 run (Stego-Chaos)
 
-**Constraints kept:**
-- frozen BiomedCLIP, plus a segmentation head distilled from BiomedCLIP's feature relationships (RP-MSE)
-- no labels and no pseudo-labels in training or inference
-- clusters named with text prompts only
-
-**Evaluation:** 25 AMOS cases (first 5 of each original fold).
-- **Calibration (settings only):** case 5 of each fold. These choose every setting.
-- **Evaluation:** cases 1–4 of each fold, 20 in total. They are scored once and never used for tuning.
-- Every case is processed by models fitted without its fold.
-
-**Pipeline:**
-1. **Head:** RP-MSE, unchanged. It is a pure BiomedCLIP relational distiller; no position enters its training target.
-2. **Clustering:** spherical K-means with **K=128** on `[normalized head code, λ·(body-normalized x, y)]`, λ=1. The generic body coordinates are computed from the body outline, not from labels or organ rules.
-3. **Naming (text prompts only):**
-   - each cluster leans to liver or spleen by its N1 z-scores
-   - it joins that organ if the z-score passes τ, with separate τ per organ (liver 1.5, spleen 2.5, chosen on calibration)
-   - liver and spleen never share a cluster
-   - patches outside the body are background
-4. **Refinement (label-free, fixed in advance):**
-   - finer features: 4 half-patch-shifted 448 crops interleaved into a 56×56 grid
-   - guided-filter rendering with the CT slice as guide
-   - hole filling and the largest 3D component per organ
-
-**How settings were chosen (all on calibration cases):**
-- **Stage 1, encoder:** at K=32, adding position to the head's training target (`rp-pos`, α>0) hurt (cluster ceiling 11–28). Adding position at clustering helped (38). RP-MSE + position ≈ frozen + position at K=32.
-- **Ceiling by K:** the cluster ceiling (best possible cluster set, labels used diagnostically) rose with K: 37.9 / 44.2 / 56.5 / 61.3 at K = 32 / 64 / 128 / 256. RP-MSE + position was best at K=128 and 256.
-- **Stage 2, K:** real N1 naming on calibration preferred K=128 over K=256 (47.7 vs 40.7). With only 25 crops per cluster at K=256, text naming becomes unreliable.
-
-**Results on the 20 evaluation cases** (every third slice; case-pooled; mIoU = mean of liver and spleen IoU):
-
-| Step | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice |
-|---|---:|---:|---:|---:|
-| RP-MSE + position, K=128, shared τ | 55.36 / 70.01 | 33.37 / 48.44 | 44.36 | 59.22 |
-| + per-organ τ | 56.35 / 71.19 | 43.88 / 59.58 | 50.11 | 65.38 |
-| + guided rendering | 59.62 / 73.76 | 48.53 / 63.80 | 54.08 | 68.78 |
-| + 3D cleanup | 59.90 / 73.86 | 48.94 / 64.16 | 54.42 | 69.01 |
-| **+ 56×56 fine grid (final)** | **61.13 / 74.78** | **50.95 / 65.79** | **56.04** | **70.29** |
-
-For reference, the earlier RP-MSE pipeline (K=32, single-cluster naming, 10 cases) scored mIoU 30.23 / mean Dice 41.47.
-
-**Caveats:**
-- **Per-organ thresholds were added after seeing stage-2 evaluation numbers.** Their values were still chosen on calibration cases only.
-- **Small sample:** one seed, 20 evaluation cases, development data.
-- **Fold 4 is weak:** liver IoU is 30–44 on all four of its evaluation cases.
-
-Detailed outputs are in `results/pos_calibrated/`.
-
-## Known gaps (from diagnostics on this run)
-
-- **Spleen naming fails:**
-  - In 4 of 5 folds, N1 picked the same cluster for liver and spleen.
-  - In 4 of 10 cases, the "spleen" cluster lies half or entirely outside the body. Naming uses body patches only, but prediction applies the cluster everywhere, with no body mask.
-- **No spleen-pure cluster exists:** the spleen's patches spread over about 5 clusters, all dominated by liver. Even the best cluster chosen with labels reaches only about 17 spleen IoU.
-- **The STEGO head loses information:** a linear probe recovers spleen at about 58 IoU from the frozen features, but only about 27 from the head's output.
-- **One cluster per organ:** the liver spreads over about 3 clusters, so naming a single cluster misses part of it.
-- **The 28×28 grid caps accuracy:** perfect per-patch labels would reach about 87 liver and 78 spleen IoU at full resolution. There's no cleanup or edge refinement yet.
-
-## Differences from the original N1 run
-
-- **AMOS only:** the head and centres are trained or fitted on each AMOS training fold, not on CHAOS.
+- **AMOS only:** heads and centres are trained or fitted on each AMOS training fold, not on CHAOS.
 - **Subset of development cases:** subset scores are noisy.
 - **Original audit machinery removed:** no sealed manifests or hash gates, hard-coded paths, macOS-only checks or Apple MPS.
 - **Thread-count sensitivity:** results are deterministic for a given CPU thread count; changing it can renumber clusters.
