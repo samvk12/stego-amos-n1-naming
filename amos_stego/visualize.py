@@ -41,7 +41,7 @@ def n1_masks(work, case, z, folds, saved):
     fit = json.loads((work / "n1/fits.json").read_text())[str(f)]
     head = load_head(work / f"heads/fold{f}/final.pt")
     centres = np.load(work / f"n1/fold{f}_centres.npy")
-    row = n1.score_case(head, centres, fit["liver_cluster"], fit["spleen_cluster"], work / "features", work / "amos", case)
+    row = n1.score_case(lambda x: codes(head, x), centres, fit["liver_cluster"], fit["spleen_cluster"], work / "features", work / "amos", case)
     for organ in ("liver", "spleen"):
         assert abs(row[organ + "_iou"] - saved[organ + "_iou"]) < 1e-9, (case, organ, row[organ + "_iou"], saved[organ + "_iou"])
     meta, tok, _, _ = features.load(work / "features", case)
