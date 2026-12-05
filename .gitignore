@@ -5,3 +5,4 @@ data/
 cache/
 logs_*.txt
 .venv*/
+work*/
