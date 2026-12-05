@@ -1,0 +1,122 @@
+[
+  {
+    "fold": 0,
+    "case": "amos_0038",
+    "liver_iou": 0.6194158013868429,
+    "liver_dice": 0.7649867326925979,
+    "liver_iou_body": 0.6194158013868429,
+    "liver_dice_body": 0.7649867326925979,
+    "spleen_iou": 0.08282410867367125,
+    "spleen_dice": 0.15297795461004426,
+    "spleen_iou_body": 0.08282410867367125,
+    "spleen_dice_body": 0.15297795461004426
+  },
+  {
+    "fold": 0,
+    "case": "amos_0075",
+    "liver_iou": 0.6879847530659595,
+    "liver_dice": 0.8151551746143952,
+    "liver_iou_body": 0.6879847530659595,
+    "liver_dice_body": 0.8151551746143952,
+    "spleen_iou": 0.021198263835064332,
+    "spleen_dice": 0.041516450988577286,
+    "spleen_iou_body": 0.021198263835064332,
+    "spleen_dice_body": 0.041516450988577286
+  },
+  {
+    "fold": 1,
+    "case": "amos_0006",
+    "liver_iou": 0.4329762813336145,
+    "liver_dice": 0.604303486350326,
+    "liver_iou_body": 0.4329762813336145,
+    "liver_dice_body": 0.604303486350326,
+    "spleen_iou": 0.16252012955289774,
+    "spleen_dice": 0.2795996824853305,
+    "spleen_iou_body": 0.16252012955289774,
+    "spleen_dice_body": 0.2795996824853305
+  },
+  {
+    "fold": 1,
+    "case": "amos_0009",
+    "liver_iou": 0.5398978920135328,
+    "liver_dice": 0.7012125866443982,
+    "liver_iou_body": 0.5398978920135328,
+    "liver_dice_body": 0.7012125866443982,
+    "spleen_iou": 0.11084755779171103,
+    "spleen_dice": 0.1995729423253509,
+    "spleen_iou_body": 0.11084755779171103,
+    "spleen_dice_body": 0.1995729423253509
+  },
+  {
+    "fold": 2,
+    "case": "amos_0018",
+    "liver_iou": 0.49226127332487,
+    "liver_dice": 0.6597521253474266,
+    "liver_iou_body": 0.49226127332487,
+    "liver_dice_body": 0.6597521253474266,
+    "spleen_iou": 0.08236115265729385,
+    "spleen_dice": 0.1521879318286504,
+    "spleen_iou_body": 0.08236115265729385,
+    "spleen_dice_body": 0.1521879318286504
+  },
+  {
+    "fold": 2,
+    "case": "amos_0035",
+    "liver_iou": 0.5487434880416765,
+    "liver_dice": 0.7086305670095704,
+    "liver_iou_body": 0.5487434880416765,
+    "liver_dice_body": 0.7086305670095704,
+    "spleen_iou": 0.13688208789534403,
+    "spleen_dice": 0.24080261155094343,
+    "spleen_iou_body": 0.13688208789534403,
+    "spleen_dice_body": 0.24080261155094343
+  },
+  {
+    "fold": 3,
+    "case": "amos_0021",
+    "liver_iou": 0.3971723416438132,
+    "liver_dice": 0.5685373662300366,
+    "liver_iou_body": 0.3971723416438132,
+    "liver_dice_body": 0.5685373662300366,
+    "spleen_iou": 0.017247033301260914,
+    "spleen_dice": 0.033909232932907755,
+    "spleen_iou_body": 0.017247033301260914,
+    "spleen_dice_body": 0.033909232932907755
+  },
+  {
+    "fold": 3,
+    "case": "amos_0036",
+    "liver_iou": 0.5185221221717056,
+    "liver_dice": 0.6829299548565604,
+    "liver_iou_body": 0.5185221221717056,
+    "liver_dice_body": 0.6829299548565604,
+    "spleen_iou": 0.0011560347409404013,
+    "spleen_dice": 0.0023093997355557814,
+    "spleen_iou_body": 0.0011560347409404013,
+    "spleen_dice_body": 0.0023093997355557814
+  },
+  {
+    "fold": 4,
+    "case": "amos_0014",
+    "liver_iou": 0.5162276793670029,
+    "liver_dice": 0.680936888822025,
+    "liver_iou_body": 0.5162276793670029,
+    "liver_dice_body": 0.680936888822025,
+    "spleen_iou": 0.09026876586436833,
+    "spleen_dice": 0.165589932850737,
+    "spleen_iou_body": 0.09026876586436833,
+    "spleen_dice_body": 0.165589932850737
+  },
+  {
+    "fold": 4,
+    "case": "amos_0016",
+    "liver_iou": 0.4850423870875042,
+    "liver_dice": 0.6532370945165805,
+    "liver_iou_body": 0.4850423870875042,
+    "liver_dice_body": 0.6532370945165805,
+    "spleen_iou": 0.10289389067524116,
+    "spleen_dice": 0.18658892128279883,
+    "spleen_iou_body": 0.10289389067524116,
+    "spleen_dice_body": 0.18658892128279883
+  }
+]

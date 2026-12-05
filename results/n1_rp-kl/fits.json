@@ -1,0 +1,102 @@
+{
+  "0": {
+    "train_cases": [
+      "amos_0006",
+      "amos_0009",
+      "amos_0018",
+      "amos_0035",
+      "amos_0021",
+      "amos_0036",
+      "amos_0014",
+      "amos_0016"
+    ],
+    "heldout": [
+      "amos_0038",
+      "amos_0075"
+    ],
+    "liver_cluster": 27,
+    "spleen_cluster": 29,
+    "liver_z": 2.5197441577911377,
+    "spleen_z": 1.6128884553909302
+  },
+  "1": {
+    "train_cases": [
+      "amos_0038",
+      "amos_0075",
+      "amos_0018",
+      "amos_0035",
+      "amos_0021",
+      "amos_0036",
+      "amos_0014",
+      "amos_0016"
+    ],
+    "heldout": [
+      "amos_0006",
+      "amos_0009"
+    ],
+    "liver_cluster": 3,
+    "spleen_cluster": 3,
+    "liver_z": 2.1504428386688232,
+    "spleen_z": 2.2616517543792725
+  },
+  "2": {
+    "train_cases": [
+      "amos_0038",
+      "amos_0075",
+      "amos_0006",
+      "amos_0009",
+      "amos_0021",
+      "amos_0036",
+      "amos_0014",
+      "amos_0016"
+    ],
+    "heldout": [
+      "amos_0018",
+      "amos_0035"
+    ],
+    "liver_cluster": 28,
+    "spleen_cluster": 8,
+    "liver_z": 1.6026520729064941,
+    "spleen_z": 2.6208598613739014
+  },
+  "3": {
+    "train_cases": [
+      "amos_0038",
+      "amos_0075",
+      "amos_0006",
+      "amos_0009",
+      "amos_0018",
+      "amos_0035",
+      "amos_0014",
+      "amos_0016"
+    ],
+    "heldout": [
+      "amos_0021",
+      "amos_0036"
+    ],
+    "liver_cluster": 22,
+    "spleen_cluster": 19,
+    "liver_z": 2.269235610961914,
+    "spleen_z": 1.526248574256897
+  },
+  "4": {
+    "train_cases": [
+      "amos_0038",
+      "amos_0075",
+      "amos_0006",
+      "amos_0009",
+      "amos_0018",
+      "amos_0035",
+      "amos_0021",
+      "amos_0036"
+    ],
+    "heldout": [
+      "amos_0014",
+      "amos_0016"
+    ],
+    "liver_cluster": 0,
+    "spleen_cluster": 0,
+    "liver_z": 1.888378381729126,
+    "spleen_z": 2.7906267642974854
+  }
+}

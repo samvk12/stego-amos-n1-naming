@@ -5,5 +5,13 @@
   "spleen_iou": 6.2382070148827236,
   "spleen_dice": 11.4456972166831,
   "miou_liver_spleen": 29.876625321527566,
-  "mean_dice_liver_spleen": 39.98903294304502
+  "mean_dice_liver_spleen": 39.98903294304502,
+  "with_body_mask": {
+    "liver_iou": 53.51504362817241,
+    "liver_dice": 68.53236866940694,
+    "spleen_iou": 6.39228526158095,
+    "spleen_dice": 11.74819070848252,
+    "miou_liver_spleen": 29.95366444487668,
+    "mean_dice_liver_spleen": 40.14027968894473
+  }
 }

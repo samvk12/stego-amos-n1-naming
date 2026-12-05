@@ -1,0 +1,35 @@
+{
+  "fold": 0,
+  "kind": "rp-kl",
+  "seed": 0,
+  "updates": 500,
+  "train_cases": [
+    "amos_0006",
+    "amos_0009",
+    "amos_0018",
+    "amos_0035",
+    "amos_0021",
+    "amos_0036",
+    "amos_0014",
+    "amos_0016"
+  ],
+  "training_slices": 275,
+  "patches_per_slice": 128,
+  "tau": 0.1,
+  "labels_opened": 0,
+  "seconds": 150.77203362199998,
+  "initial_monitor": {
+    "step": 0,
+    "relation_r": 0.8186340928077698,
+    "code_std": 0.024435225874185562,
+    "mean_code_cosine": 0.9574653506278992,
+    "mean_feature_cosine": 0.5820764303207397
+  },
+  "final_monitor": {
+    "step": 500,
+    "relation_r": 0.9969549179077148,
+    "code_std": 0.0717298686504364,
+    "mean_code_cosine": 0.6291289329528809,
+    "mean_feature_cosine": 0.5820764303207397
+  }
+}

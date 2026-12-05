@@ -69,6 +69,63 @@ Per-case values and the clusters N1 chose are in `results/n1/`. The original ful
 
 ![N1 examples](results/figures/n1_examples.png)
 
+## Experiment: relation-preserving head instead of STEGO's loss
+
+**Question:** STEGO's loss turns each frozen-feature pixel relationship into a thresholded attract/repel signal, clipped at zero. Does a head trained to *preserve* the frozen relationships give better N1 segmentation?
+
+**Arms:** all four use the same features, folds, seeds, training budget, K=32 spherical K-means, N1 naming and scoring. Only the patch encoder changes.
+
+| Arm | Encoder |
+|---|---|
+| Frozen | no head; cluster the frozen 768-d BiomedCLIP tokens |
+| STEGO P1 | STEGO head with STEGO's correspondence loss (`train_p1.py`) |
+| RP-KL | same STEGO head architecture, new loss: each patch's softmax similarity distribution over all other patches (τ = 0.1) must match the frozen one (`train_rp.py`) |
+| RP-MSE | same head, new loss: the cosine-similarity matrix must match the frozen one |
+
+**How the RP heads are trained:** 128 body patches are sampled per slice. Relations are taken over the whole batch, across images as well as within them. The teacher relations come from clean frozen tokens, and the loss is applied to the branch used at inference. No labels are used. All settings were fixed before any result was seen.
+
+**Results** (10 cases, 5-fold out-of-fold, every third slice; `results/comparison.md`):
+
+| Arm | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice | folds where liver and spleen got the same cluster |
+|---|---:|---:|---:|---:|---:|
+| Frozen (no head) | 48.52 / 63.81 | 8.22 / 14.43 | 28.37 | 39.12 | 3/5 |
+| STEGO P1 | 53.52 / 68.53 | 6.24 / 11.45 | 29.88 | 39.99 | 4/5 |
+| RP-KL | 50.63 / 66.76 | 7.78 / 13.78 | 29.21 | 40.27 | 2/5 |
+| RP-MSE | 52.38 / 68.40 | 8.08 / 14.55 | **30.23** | **41.47** | 3/5 |
+
+Against STEGO, case by case: RP-MSE changes mIoU by +0.36 points (5/10 cases better) and RP-KL by −0.67 (5/10). Setting patches outside the body to background changes these numbers by at most 0.15. All four arms are within about 2 mIoU points, which is within noise for 10 cases.
+
+**Diagnostics** (patch level, held-out cases; `results/diagnostics_arms.json`). The probe and best-cluster columns use labels and are diagnostic only.
+
+| Arm | relation r | probe liver / spleen | best single cluster, liver / spleen | spleen clusters >5% |
+|---|---:|---:|---:|---:|
+| Frozen | 1.000 | 70.3 / 57.6 | 52.5 / 12.7 | 2.6 |
+| STEGO P1 | 0.709 | 50.5 / 27.4 | 54.7 / 8.5 | 3.0 |
+| RP-KL | 0.995 | 63.0 / 43.1 | 52.2 / 12.3 | 2.1 |
+| RP-MSE | 0.991 | 61.5 / 39.9 | 54.1 / 11.4 | 2.4 |
+
+The relation r column is the correlation between frozen and head similarities. The probe columns are linear-probe IoU, showing how much liver and spleen information the codes carry.
+
+**Interpretation:**
+- **The change works as designed.** The RP heads keep the frozen relationships almost perfectly (r ≈ 0.99, against 0.71 for STEGO). They retain far more liver and spleen information (spleen probe 40–43, against 27 for STEGO), though less than the frozen features (58): the 70-d bottleneck still loses some.
+- **The final scores barely move.** In every arm, the best single cluster for spleen reaches only about 8–13 IoU. No whole-image K=32 cluster isolates the spleen, so no naming rule can do better. A head that faithfully preserves the frozen relations also inherits the frozen features' clustering problem: liver and spleen are close neighbours in that space.
+- **STEGO's distortion has a trade-off.** It sharpens the liver cluster (best liver arm, 53.5) while destroying spleen information.
+- **What would move the needle is downstream of the head:** separating liver from spleen during clustering (position-aware features as in Round 36, larger K with more than one cluster per organ), and a stronger spleen-naming rule.
+
+Reproduce:
+
+```bash
+python -m amos_stego.run --cases-per-fold 2 --head stego frozen rp-kl rp-mse
+```
+
+```bash
+python -m amos_stego.diagnose
+```
+
+```bash
+python -m amos_stego.compare
+```
+
 ## Known gaps (from diagnostics on this run)
 
 - **Spleen naming fails:**

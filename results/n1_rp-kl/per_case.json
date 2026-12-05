@@ -1,0 +1,122 @@
+[
+  {
+    "fold": 0,
+    "case": "amos_0038",
+    "liver_iou": 0.6182058066516225,
+    "liver_dice": 0.7640632657607485,
+    "liver_iou_body": 0.6182058066516225,
+    "liver_dice_body": 0.7640632657607485,
+    "spleen_iou": 0.0,
+    "spleen_dice": 0.0,
+    "spleen_iou_body": 0.0,
+    "spleen_dice_body": 0.0
+  },
+  {
+    "fold": 0,
+    "case": "amos_0075",
+    "liver_iou": 0.6944689639091984,
+    "liver_dice": 0.819689210839288,
+    "liver_iou_body": 0.6944689639091984,
+    "liver_dice_body": 0.819689210839288,
+    "spleen_iou": 0.0,
+    "spleen_dice": 0.0,
+    "spleen_iou_body": 0.0,
+    "spleen_dice_body": 0.0
+  },
+  {
+    "fold": 1,
+    "case": "amos_0006",
+    "liver_iou": 0.44046636675805895,
+    "liver_dice": 0.6115607790959826,
+    "liver_iou_body": 0.44046636675805895,
+    "liver_dice_body": 0.6115607790959826,
+    "spleen_iou": 0.16191767139901547,
+    "spleen_dice": 0.27870764923311186,
+    "spleen_iou_body": 0.16191767139901547,
+    "spleen_dice_body": 0.27870764923311186
+  },
+  {
+    "fold": 1,
+    "case": "amos_0009",
+    "liver_iou": 0.5262838342940193,
+    "liver_dice": 0.6896277382606901,
+    "liver_iou_body": 0.5262838342940193,
+    "liver_dice_body": 0.6896277382606901,
+    "spleen_iou": 0.10988819785297795,
+    "spleen_dice": 0.1980166976557658,
+    "spleen_iou_body": 0.10988819785297795,
+    "spleen_dice_body": 0.1980166976557658
+  },
+  {
+    "fold": 2,
+    "case": "amos_0018",
+    "liver_iou": 0.48745686133570254,
+    "liver_dice": 0.6554231910940628,
+    "liver_iou_body": 0.48745686133570254,
+    "liver_dice_body": 0.6554231910940628,
+    "spleen_iou": 0.12166119815049468,
+    "spleen_dice": 0.21693038566565667,
+    "spleen_iou_body": 0.12166119815049468,
+    "spleen_dice_body": 0.21693038566565667
+  },
+  {
+    "fold": 2,
+    "case": "amos_0035",
+    "liver_iou": 0.534476702910735,
+    "liver_dice": 0.6966240698172751,
+    "liver_iou_body": 0.534476702910735,
+    "liver_dice_body": 0.6966240698172751,
+    "spleen_iou": 0.16211852091070564,
+    "spleen_dice": 0.2790051410309851,
+    "spleen_iou_body": 0.16211852091070564,
+    "spleen_dice_body": 0.2790051410309851
+  },
+  {
+    "fold": 3,
+    "case": "amos_0021",
+    "liver_iou": 0.39672705319180823,
+    "liver_dice": 0.5680810037798085,
+    "liver_iou_body": 0.39672705319180823,
+    "liver_dice_body": 0.5680810037798085,
+    "spleen_iou": 0.014671475748705406,
+    "spleen_dice": 0.02891867190388815,
+    "spleen_iou_body": 0.014671475748705406,
+    "spleen_dice_body": 0.02891867190388815
+  },
+  {
+    "fold": 3,
+    "case": "amos_0036",
+    "liver_iou": 0.5233753515804912,
+    "liver_dice": 0.6871259286655689,
+    "liver_iou_body": 0.5233753515804912,
+    "liver_dice_body": 0.6871259286655689,
+    "spleen_iou": 0.000708217336354293,
+    "spleen_dice": 0.0014154322390584498,
+    "spleen_iou_body": 0.000708217336354293,
+    "spleen_dice_body": 0.0014154322390584498
+  },
+  {
+    "fold": 4,
+    "case": "amos_0014",
+    "liver_iou": 0.45166659788425295,
+    "liver_dice": 0.6222731838599018,
+    "liver_iou_body": 0.45166659788425295,
+    "liver_dice_body": 0.6222731838599018,
+    "spleen_iou": 0.0954266925721118,
+    "spleen_dice": 0.17422743706937718,
+    "spleen_iou_body": 0.0954266925721118,
+    "spleen_dice_body": 0.17422743706937718
+  },
+  {
+    "fold": 4,
+    "case": "amos_0016",
+    "liver_iou": 0.3901267638026435,
+    "liver_dice": 0.5612822858477529,
+    "liver_iou_body": 0.3901267638026435,
+    "liver_dice_body": 0.5612822858477529,
+    "spleen_iou": 0.11186898568845029,
+    "spleen_dice": 0.20122691994899547,
+    "spleen_iou_body": 0.11186898568845029,
+    "spleen_dice_body": 0.20122691994899547
+  }
+]

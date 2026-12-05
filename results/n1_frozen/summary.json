@@ -1,0 +1,17 @@
+{
+  "cases": 10,
+  "liver_iou": 48.52435918150331,
+  "liver_dice": 63.80593847522549,
+  "spleen_iou": 8.217920400563417,
+  "spleen_dice": 14.43159821199384,
+  "miou_liver_spleen": 28.37113979103336,
+  "mean_dice_liver_spleen": 39.118768343609666,
+  "with_body_mask": {
+    "liver_iou": 48.52435918150331,
+    "liver_dice": 63.80593847522549,
+    "spleen_iou": 8.218028184754434,
+    "spleen_dice": 14.43180725057737,
+    "miou_liver_spleen": 28.371193683128872,
+    "mean_dice_liver_spleen": 39.118872862901426
+  }
+}
