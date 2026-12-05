@@ -19,8 +19,10 @@ from . import data, features, n1, train_p1, train_rp
 
 
 def dirs(work, head):
-    suffix = "" if head == "stego" else f"_{head}"
-    return work / f"heads{suffix}", work / f"n1{suffix}"
+    """Heads are trained per base head; '+cpos' only changes clustering, not training."""
+    base = head.split("+cpos")[0]
+    suffix = "" if base == "stego" else f"_{base}"
+    return work / f"heads{suffix}", work / f"n1_{head}".replace("n1_stego", "n1") if head != "stego" else work / "n1"
 
 
 def main():
@@ -28,7 +30,10 @@ def main():
     ap.add_argument("--cases-per-fold", type=int, default=2, help="first N DEV cases of each of the 5 original folds")
     ap.add_argument("--work", default="work", help="output folder (data, caches, heads, results)")
     ap.add_argument("--k", type=int, default=32)
-    ap.add_argument("--head", nargs="+", default=["stego"], choices=n1.HEADS)
+    ap.add_argument("--head", nargs="+", default=["stego"],
+                    help="stego, frozen, rp-kl, rp-mse, rp-pos-<alpha>, optionally + '+cpos<lambda>'")
+    ap.add_argument("--n-eval", type=int, default=None,
+                    help="calibrated mode: per fold, the first N cases are scored and the rest choose the naming threshold")
     ap.add_argument("--updates", type=int, default=None, help="override the 500 head updates (smoke tests only)")
     a = ap.parse_args()
     work = Path(a.work)
@@ -40,19 +45,24 @@ def main():
     results = {}
     for head in a.head:   # train every requested head first, then run N1 for each
         heads, _ = dirs(work, head)
+        base = head.split("+cpos")[0]
         for f in sorted(folds):
             train = [c for c in cases if c not in folds[f]]
-            if head == "stego":
+            if base == "stego":
                 train_p1.train_fold(f, train, work / "features", heads, a.updates)
-            elif head.startswith("rp-"):
-                train_rp.train_fold(f, train, work / "features", heads, head, a.updates)
+            elif base.startswith("rp-"):
+                train_rp.train_fold(f, train, work / "features", heads, base, a.updates)
     # Same CPU numerics for every arm's N1 step (head training sets 2 deterministic threads;
     # the saved STEGO N1 results ran with 4 threads in non-deterministic mode).
     import torch
     torch.use_deterministic_algorithms(False); torch.set_num_threads(4)
     for head in a.head:
         heads, out = dirs(work, head)
-        results[head] = n1.run(folds, work / "amos", work / "features", heads, out, a.k, head)
+        if a.n_eval is not None:
+            out = out.parent / f"{out.name}_K{a.k}_cal"
+            results[head] = n1.run_calibrated(folds, a.n_eval, work / "amos", work / "features", heads, out, a.k, head)
+        else:
+            results[head] = n1.run(folds, work / "amos", work / "features", heads, out, a.k, head)
         print(f"N1[{head}]:", json.dumps(results[head]), flush=True)
     (work / "results.json").write_text(json.dumps(dict(folds=folds, k=a.k, n1=results,
                                                        minutes=(time.time() - t0) / 60), indent=2))
