@@ -55,7 +55,7 @@ def greedy_subset(ids, truth, k):
 def case_data(work, case, encode, labels=True):
     meta, tok, body, _ = features.load(work / "features", case)
     zs = meta["sampled"]
-    codes = np.concatenate([encode(features.tensor(tok, zs[i:i + 16])) for i in range(0, len(zs), 16)])
+    codes = np.concatenate([encode(tok, body, zs[i:i + 16]) for i in range(0, len(zs), 16)])
     frozen = np.asarray(tok[zs], np.float32).reshape(-1, 768)
     out = dict(codes=codes, frozen=frozen, body=body[zs].reshape(-1))
     if labels:

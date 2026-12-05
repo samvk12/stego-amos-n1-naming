@@ -24,19 +24,28 @@ import torch
 
 from src2 import utils
 
-from . import backbone, data, features
-from .train_p1 import codes, load_head
+from . import backbone, data, features, positions, train_rp
 
-HEADS = ("stego", "frozen", "rp-kl", "rp-mse")
+HEADS = ("stego", "frozen", "rp-kl", "rp-mse")  # plus 'rp-pos-<alpha>'
+CROP_BUDGET = 6400   # crops per fold for N1 naming (200 per cluster at K=32, as the original)
 _CROP_CACHE = {}  # (case, z, iy, ix) -> 512-d crop embedding, shared by all arms in a process
 
 
 def make_encoder(kind, heads_dir, fold):
-    """Patch encoder for one fold: (B, 768, 28, 28) tokens -> (B*784, d) codes."""
+    """Patch encoder for one fold: encode(tokens, body, slice_ids) -> (len(ids)*784, d) codes."""
+    flat = lambda y: y.permute(0, 2, 3, 1).reshape(-1, y.shape[1]).numpy()
     if kind == "frozen":   # no head: cluster the frozen 768-d BiomedCLIP tokens directly
-        return lambda x: x.permute(0, 2, 3, 1).reshape(-1, x.shape[1]).numpy()
-    head = load_head(Path(heads_dir) / f"fold{fold}/final.pt")
-    return lambda x: codes(head, x)
+        return lambda tok, body, ix: flat(features.tensor(tok, ix))
+    head = train_rp.load(Path(heads_dir) / f"fold{fold}/final.pt")
+    if kind.startswith("rp-pos"):
+        def encode(tok, body, ix):
+            with torch.no_grad():
+                return flat(head.embed(features.tensor(tok, ix), positions.maps(body, ix)[0]))
+        return encode
+    def encode(tok, body, ix):
+        with torch.no_grad():
+            return flat(head.embed(features.tensor(tok, ix)))
+    return encode
 
 PROMPTS = json.loads((data.SPLITS / "prompt_contract.json").read_text())
 
@@ -52,10 +61,10 @@ def training_codes(encode, train_cases, cache):
     rng = np.random.default_rng(20261124)
     parts = []
     for c in train_cases:
-        meta, tok, _, _ = features.load(cache, c)
+        meta, tok, body, _ = features.load(cache, c)
         for z in meta["sampled"]:
             pick = rng.choice(784, 64, replace=False)
-            parts.append(encode(features.tensor(tok, [z]))[pick])
+            parts.append(encode(tok, body, [z])[pick])
     return np.ascontiguousarray(np.concatenate(parts), dtype=np.float32)
 
 
@@ -78,32 +87,32 @@ def fit_spherical(codes_, k):
     return c
 
 
-def top200(scores, ids):
+def top200(scores, ids, n=200):
     """Copied from p1_cosine_n1.run.top: include ties at the cutoff, sort by global ID."""
     eligible = np.arange(len(ids))
-    if len(ids) > 200:
-        eligible = eligible[scores >= np.partition(scores, -200)[-200]]
-    order = np.lexsort((ids[eligible], -scores[eligible]))[:200]
+    if len(ids) > n:
+        eligible = eligible[scores >= np.partition(scores, -n)[-n]]
+    order = np.lexsort((ids[eligible], -scores[eligible]))[:n]
     ix = eligible[order]
     return scores[ix], ids[ix]
 
 
 def candidates(encode, centres, train_cases, cache):
-    k = len(centres); per_cluster = [[] for _ in range(k)]; rows = []
+    k = len(centres); n = max(25, CROP_BUDGET // k); per_cluster = [[] for _ in range(k)]; rows = []
     for c in train_cases:
         meta, tok, body, _ = features.load(cache, c)
         offset = len(rows)
         rows.extend((c, z, meta["boxes"][z]) for z in meta["sampled"])
-        x = np.concatenate([encode(features.tensor(tok, meta["sampled"][i:i + 16])) for i in range(0, len(meta["sampled"]), 16)])
+        x = np.concatenate([encode(tok, body, meta["sampled"][i:i + 16]) for i in range(0, len(meta["sampled"]), 16)])
         visible = np.flatnonzero(body[meta["sampled"]].ravel())
         s = normalize(x[visible]) @ centres.T
         gids = visible + offset * 784
         for j in range(k):
-            per_cluster[j].append(top200(s[:, j], gids))
+            per_cluster[j].append(top200(s[:, j], gids, n))
     nearest = []
     for j in range(k):
         v, i = zip(*per_cluster[j])
-        nearest.append(top200(np.concatenate(v), np.concatenate(i))[1])
+        nearest.append(top200(np.concatenate(v), np.concatenate(i), n)[1])
     return nearest, rows
 
 
@@ -135,30 +144,56 @@ def name_clusters(nearest, rows, cache, model, text):
     return int(z[:, 0].argmax()), int(z[:, 15].argmax()), z
 
 
-def score_case(encode, centres, liver_c, spleen_c, cache, data_root, case):
-    """Primary readout = original N1 (cluster applied to every patch in the crop).
-    Secondary `_body` readout = same clusters, but patches outside the label-free
-    raw-HU body mask are set to background (fixes 'spleen cluster = air')."""
+def case_ids(encode, centres, cache, case):
+    """Nearest-cosine cluster ID of every patch on every sampled slice (label-free)."""
     meta, tok, body, _ = features.load(cache, case)
-    lab = data.load_label(data_root, case, meta["rule"])
+    ids = {z: (normalize(encode(tok, body, [z])) @ centres.T).argmax(1) for z in meta["sampled"]}
+    return meta, body, ids
+
+
+def score_ids(meta, body, ids, lab, liver_set, spleen_set, body_mask=True):
+    """Case-pooled IoU/Dice for organ cluster sets; outside-body patches -> background if body_mask."""
     h, w = meta["shape"]
-    counts = {f"{o}{v}": [0, 0, 0] for o in ("liver", "spleen") for v in ("", "_body")}   # tp, fp, fn
-    for z in meta["sampled"]:
-        ids = (normalize(encode(features.tensor(tok, [z]))) @ centres.T).argmax(1)
-        for v, grid in (("", ids), ("_body", np.where(body[z], ids, -1))):
-            native = data.inverse_grid(grid.reshape(28, 28), {"box": meta["boxes"][z], "shape": [h, w]}, mode="nearest", outside=-1)
-            for organ, c, label_id in (("liver", liver_c, data.LIVER), ("spleen", spleen_c, data.SPLEEN)):
-                m, y = native == c, lab[z] == label_id
-                k = counts[organ + v]
-                k[0] += int((m & y).sum()); k[1] += int((m & ~y).sum()); k[2] += int((~m & y).sum())
-    row = dict(case=case)
-    for key, (tp, fp, fn) in counts.items():
-        organ, v = (key.split("_", 1) + [""])[:2]
-        v = "_" + v if v else ""
+    counts = {"liver": [0, 0, 0], "spleen": [0, 0, 0]}
+    lset, sset = np.asarray(sorted(liver_set)), np.asarray(sorted(spleen_set))
+    for z, g in ids.items():
+        g = np.where(body[z], g, -1) if body_mask else g
+        native = data.inverse_grid(g.reshape(28, 28), {"box": meta["boxes"][z], "shape": [h, w]}, mode="nearest", outside=-1)
+        for organ, cs, label_id in (("liver", lset, data.LIVER), ("spleen", sset, data.SPLEEN)):
+            m, y = np.isin(native, cs), lab[z] == label_id
+            k = counts[organ]; k[0] += int((m & y).sum()); k[1] += int((m & ~y).sum()); k[2] += int((~m & y).sum())
+    row = {}
+    for organ, (tp, fp, fn) in counts.items():
         u = tp + fp + fn
-        row[f"{organ}_iou{v}"] = tp / u if u else 1.0          # original: 100 when union is empty
-        row[f"{organ}_dice{v}"] = 2 * tp / (2 * tp + fp + fn) if u else 1.0
+        row[f"{organ}_iou"] = tp / u if u else 1.0
+        row[f"{organ}_dice"] = 2 * tp / (2 * tp + fp + fn) if u else 1.0
     return row
+
+
+def score_case(encode, centres, liver_c, spleen_c, cache, data_root, case):
+    """Original single-cluster N1 readout (primary) plus the body-masked variant (`_body`)."""
+    meta, body, ids = case_ids(encode, centres, cache, case)
+    lab = data.load_label(data_root, case, meta["rule"])
+    row = dict(case=case)
+    row.update(score_ids(meta, body, ids, lab, {liver_c}, {spleen_c}, body_mask=False))
+    row.update({f"{k}_body": v for k, v in score_ids(meta, body, ids, lab, {liver_c}, {spleen_c}, body_mask=True).items()})
+    return row
+
+
+def organ_sets(z, tau):
+    """Text-prompt naming of several clusters per organ (label-free).
+    Each cluster leans to liver (prompt 0) or spleen (prompt 15), whichever z-score is higher;
+    it joins that organ if the z-score >= tau. Liver and spleen never share a cluster, and
+    each organ always keeps at least its best remaining cluster. tau = inf -> one cluster each."""
+    zl, zs = z[:, 0], z[:, 15]
+    lean_liver = zl >= zs
+    liver = {int(c) for c in np.flatnonzero(lean_liver & (zl >= tau))}
+    spleen = {int(c) for c in np.flatnonzero(~lean_liver & (zs >= tau))}
+    if not liver:
+        liver = {int(next(c for c in np.argsort(-zl) if c not in spleen))}
+    if not spleen:
+        spleen = {int(next(c for c in np.argsort(-zs) if c not in liver))}
+    return liver, spleen
 
 
 def summarize(rows):
@@ -211,3 +246,51 @@ def run(folds, data_root, cache, heads_dir, out, k=32, head="stego"):
     (out / "fits.json").write_text(json.dumps(fits, indent=2))
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
+
+
+TAUS = (float("inf"), 2.5, 2.0, 1.5, 1.0, 0.5)
+
+
+def run_calibrated(all_folds, n_eval, data_root, cache, heads_dir, out, k=32, head="stego", taus=TAUS):
+    """N1 with multi-cluster naming. In fold f, the first n_eval cases are scored, the rest are
+    calibration cases used ONLY to choose the naming threshold tau. Training (head, centres,
+    naming crops) uses every case outside fold f, without labels. Body mask always on."""
+    out = Path(out); out.mkdir(parents=True, exist_ok=True)
+    cases = [c for f in sorted(all_folds) for c in all_folds[f]]
+    model = text = None
+    records = []
+    for f in sorted(all_folds):
+        done = out / f"fold{f}.json"
+        if done.exists():
+            records.extend(json.loads(done.read_text())["rows"]); continue
+        if model is None:
+            model = backbone.load_standard()
+            text = backbone.text_embeddings(model, PROMPTS["liver_prompts"] + [PROMPTS["spleen_prompt_override"]]).numpy()
+        encode = make_encoder(head, heads_dir, f)
+        train = [c for c in cases if c not in all_folds[f]]
+        with utils.labels_closed():
+            centres = fit_spherical(training_codes(encode, train, cache), k)
+            nearest, crop_rows = candidates(encode, centres, train, cache)
+            _, _, z = name_clusters(nearest, crop_rows, cache, model, text)
+            per_case = {c: case_ids(encode, centres, cache, c) for c in all_folds[f]}
+        rows = []
+        for i, c in enumerate(all_folds[f]):
+            meta, body, ids = per_case[c]
+            lab = data.load_label(data_root, c, meta["rule"])
+            for tau in taus:
+                ls, ss = organ_sets(z, tau)
+                rows.append(dict(case=c, fold=f, role="eval" if i < n_eval else "calib", tau=tau,
+                                 liver_clusters=sorted(ls), spleen_clusters=sorted(ss),
+                                 **score_ids(meta, body, ids, lab, ls, ss)))
+        np.save(out / f"fold{f}_centres.npy", centres); np.save(out / f"fold{f}_N1_z.npy", z)
+        done.write_text(json.dumps(dict(rows=rows), indent=2))
+        print(f"N1[{head}, K={k}] fold {f} done", flush=True)
+        records.extend(rows)
+    calib = lambda t: np.mean([(r["liver_iou"] + r["spleen_iou"]) / 2 for r in records if r["role"] == "calib" and r["tau"] == t])
+    tau = max(taus, key=lambda t: (calib(t), -t if np.isfinite(t) else -99))
+    pick = lambda t: [r for r in records if r["role"] == "eval" and r["tau"] == t]
+    result = dict(head=head, k=k, chosen_tau=tau, calib_miou_by_tau={str(t): 100 * calib(t) for t in taus},
+                  eval=summarize(pick(tau)), eval_single_cluster=summarize(pick(float("inf"))))
+    (out / "per_case.json").write_text(json.dumps(records, indent=2))
+    (out / "summary.json").write_text(json.dumps(result, indent=2))
+    return result
