@@ -1,0 +1,1252 @@
+[
+  {
+    "case": "amos_0038",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.5665347707940314,
+    "liver_dice": 0.7232967711362974,
+    "spleen_iou": 0.2553609888566345,
+    "spleen_dice": 0.40683276145009695
+  },
+  {
+    "case": "amos_0038",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6141434697289048,
+    "liver_dice": 0.7609527668963033,
+    "spleen_iou": 0.2787940787098327,
+    "spleen_dice": 0.4360265399275328
+  },
+  {
+    "case": "amos_0038",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6144516110266796,
+    "liver_dice": 0.7611892568720977,
+    "spleen_iou": 0.2787940787098327,
+    "spleen_dice": 0.4360265399275328
+  },
+  {
+    "case": "amos_0038",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.582294460024701,
+    "liver_dice": 0.7360127646729052,
+    "spleen_iou": 0.2751604975901549,
+    "spleen_dice": 0.4315699837160315
+  },
+  {
+    "case": "amos_0038",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6280551675977654,
+    "liver_dice": 0.7715403999785534,
+    "spleen_iou": 0.2988859871051987,
+    "spleen_dice": 0.46021897236926845
+  },
+  {
+    "case": "amos_0075",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6514967029839182,
+    "liver_dice": 0.7889772977527552,
+    "spleen_iou": 0.09829495601033934,
+    "spleen_dice": 0.17899555210087661
+  },
+  {
+    "case": "amos_0075",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.696706373531702,
+    "liver_dice": 0.8212456608876932,
+    "spleen_iou": 0.10380205190102595,
+    "spleen_dice": 0.18808091853471842
+  },
+  {
+    "case": "amos_0075",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6986220635842948,
+    "liver_dice": 0.8225750489901433,
+    "spleen_iou": 0.10470871602128054,
+    "spleen_dice": 0.1895680092004696
+  },
+  {
+    "case": "amos_0075",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6622148247137244,
+    "liver_dice": 0.7967860890998546,
+    "spleen_iou": 0.09981240078887874,
+    "spleen_dice": 0.18150804758572428
+  },
+  {
+    "case": "amos_0075",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7091125610103822,
+    "liver_dice": 0.8298020589014613,
+    "spleen_iou": 0.10665989630659041,
+    "spleen_dice": 0.19276002801323383
+  },
+  {
+    "case": "amos_0087",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.4707066929417011,
+    "liver_dice": 0.6401095408088415,
+    "spleen_iou": 0.4010213277260439,
+    "spleen_dice": 0.5724699828473413
+  },
+  {
+    "case": "amos_0087",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.49315027563231095,
+    "liver_dice": 0.6605500915485207,
+    "spleen_iou": 0.448480547132073,
+    "spleen_dice": 0.6192427616926504
+  },
+  {
+    "case": "amos_0087",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.4943922445935869,
+    "liver_dice": 0.6616632900527949,
+    "spleen_iou": 0.452318479008947,
+    "spleen_dice": 0.6228915841070979
+  },
+  {
+    "case": "amos_0087",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.472212142557294,
+    "liver_dice": 0.641500132904816,
+    "spleen_iou": 0.44610172292690986,
+    "spleen_dice": 0.6169714285714286
+  },
+  {
+    "case": "amos_0087",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.4927737795634833,
+    "liver_dice": 0.6602122656623566,
+    "spleen_iou": 0.4933154482450257,
+    "spleen_dice": 0.6606982454039164
+  },
+  {
+    "case": "amos_0092",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6464309938953836,
+    "liver_dice": 0.7852512450169031,
+    "spleen_iou": 0.37635480957398765,
+    "spleen_dice": 0.5468863216897942
+  },
+  {
+    "case": "amos_0092",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6809271010465486,
+    "liver_dice": 0.8101804065418446,
+    "spleen_iou": 0.42846079785675417,
+    "spleen_dice": 0.5998915735029084
+  },
+  {
+    "case": "amos_0092",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6821902440375612,
+    "liver_dice": 0.811073832410514,
+    "spleen_iou": 0.4333495628611952,
+    "spleen_dice": 0.6046669620440113
+  },
+  {
+    "case": "amos_0092",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6479123896872584,
+    "liver_dice": 0.7863432470584428,
+    "spleen_iou": 0.3945089549301319,
+    "spleen_dice": 0.5658034013125397
+  },
+  {
+    "case": "amos_0092",
+    "fold": 0,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6796768649020282,
+    "liver_dice": 0.8092947865203493,
+    "spleen_iou": 0.45199648968845985,
+    "spleen_dice": 0.6225862016862591
+  },
+  {
+    "case": "amos_0097",
+    "fold": 0,
+    "role": "calib",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6055056884111127,
+    "liver_dice": 0.7542865687512461,
+    "spleen_iou": 0.2838599162542825,
+    "spleen_dice": 0.4421976458030658
+  },
+  {
+    "case": "amos_0097",
+    "fold": 0,
+    "role": "calib",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6436934502778124,
+    "liver_dice": 0.7832281015283199,
+    "spleen_iou": 0.31899147014550927,
+    "spleen_dice": 0.48368996671421777
+  },
+  {
+    "case": "amos_0097",
+    "fold": 0,
+    "role": "calib",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6453911545727303,
+    "liver_dice": 0.7844835591574859,
+    "spleen_iou": 0.31865836848920265,
+    "spleen_dice": 0.48330693696547355
+  },
+  {
+    "case": "amos_0097",
+    "fold": 0,
+    "role": "calib",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6067545282690013,
+    "liver_dice": 0.7552547916857889,
+    "spleen_iou": 0.2852894677407212,
+    "spleen_dice": 0.44393029726167815
+  },
+  {
+    "case": "amos_0097",
+    "fold": 0,
+    "role": "calib",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.64114384700278,
+    "liver_dice": 0.7813377823932992,
+    "spleen_iou": 0.31905666611597555,
+    "spleen_dice": 0.48376491217083634
+  },
+  {
+    "case": "amos_0006",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.5750938448844346,
+    "liver_dice": 0.7302343879410303,
+    "spleen_iou": 0.7021532557714564,
+    "spleen_dice": 0.8250176691090296
+  },
+  {
+    "case": "amos_0006",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.618895216798854,
+    "liver_dice": 0.7645895921820505,
+    "spleen_iou": 0.7800066368010619,
+    "spleen_dice": 0.8764086837371017
+  },
+  {
+    "case": "amos_0006",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.625382888923394,
+    "liver_dice": 0.7695206996274327,
+    "spleen_iou": 0.7801878651088688,
+    "spleen_dice": 0.8765230686045102
+  },
+  {
+    "case": "amos_0006",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.5737721264913167,
+    "liver_dice": 0.7291679866900762,
+    "spleen_iou": 0.7372434291405362,
+    "spleen_dice": 0.8487508621693525
+  },
+  {
+    "case": "amos_0006",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6378553066987379,
+    "liver_dice": 0.7788909119016129,
+    "spleen_iou": 0.8087786898978053,
+    "spleen_dice": 0.8942815330752274
+  },
+  {
+    "case": "amos_0009",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6544008198921452,
+    "liver_dice": 0.7911031136152451,
+    "spleen_iou": 0.6096465696465696,
+    "spleen_dice": 0.7574912171936351
+  },
+  {
+    "case": "amos_0009",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7050357113368012,
+    "liver_dice": 0.8270040406180481,
+    "spleen_iou": 0.6845984943538268,
+    "spleen_dice": 0.8127734847779536
+  },
+  {
+    "case": "amos_0009",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7214547490045732,
+    "liver_dice": 0.8381919413469945,
+    "spleen_iou": 0.6869048952615661,
+    "spleen_dice": 0.8143967062885982
+  },
+  {
+    "case": "amos_0009",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6596103473244789,
+    "liver_dice": 0.794897848627977,
+    "spleen_iou": 0.6463480418599633,
+    "spleen_dice": 0.7851900393184796
+  },
+  {
+    "case": "amos_0009",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7299809867958024,
+    "liver_dice": 0.8439179301592699,
+    "spleen_iou": 0.7256873490618614,
+    "spleen_dice": 0.8410415124806566
+  },
+  {
+    "case": "amos_0010",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.5590074178735429,
+    "liver_dice": 0.7171324670616623,
+    "spleen_iou": 0.2683761424178109,
+    "spleen_dice": 0.42318068503910117
+  },
+  {
+    "case": "amos_0010",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6171632318516109,
+    "liver_dice": 0.7632664652472647,
+    "spleen_iou": 0.3388197076340011,
+    "spleen_dice": 0.5061468780329991
+  },
+  {
+    "case": "amos_0010",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6283051948051948,
+    "liver_dice": 0.7717290306629074,
+    "spleen_iou": 0.34749292020656336,
+    "spleen_dice": 0.5157621461243664
+  },
+  {
+    "case": "amos_0010",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.5647209932924219,
+    "liver_dice": 0.7218168551623495,
+    "spleen_iou": 0.2492638529490497,
+    "spleen_dice": 0.39905717652940964
+  },
+  {
+    "case": "amos_0010",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6341009916492694,
+    "liver_dice": 0.77608543766843,
+    "spleen_iou": 0.3288406624785837,
+    "spleen_dice": 0.49492865738353103
+  },
+  {
+    "case": "amos_0023",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.5294121238392361,
+    "liver_dice": 0.692307999377263,
+    "spleen_iou": 0.5185782978580316,
+    "spleen_dice": 0.6829786762914904
+  },
+  {
+    "case": "amos_0023",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.5755094723002451,
+    "liver_dice": 0.7305693585707241,
+    "spleen_iou": 0.584672435105068,
+    "spleen_dice": 0.7379095163806553
+  },
+  {
+    "case": "amos_0023",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.5858223330697325,
+    "liver_dice": 0.7388246726677578,
+    "spleen_iou": 0.6088940901111761,
+    "spleen_dice": 0.7569100960139656
+  },
+  {
+    "case": "amos_0023",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.5311462665202314,
+    "liver_dice": 0.6937890626574091,
+    "spleen_iou": 0.5538186840952734,
+    "spleen_dice": 0.7128485321538528
+  },
+  {
+    "case": "amos_0023",
+    "fold": 1,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.598219552007462,
+    "liver_dice": 0.7486074754323477,
+    "spleen_iou": 0.6884742654387433,
+    "spleen_dice": 0.8154986777483945
+  },
+  {
+    "case": "amos_0024",
+    "fold": 1,
+    "role": "calib",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.5400916348871025,
+    "liver_dice": 0.7013759735493847,
+    "spleen_iou": 0.5766688867257544,
+    "spleen_dice": 0.7315028432168968
+  },
+  {
+    "case": "amos_0024",
+    "fold": 1,
+    "role": "calib",
+    "variant": "R1 + guided",
+    "liver_iou": 0.5977606447798651,
+    "liver_dice": 0.7482480517126805,
+    "spleen_iou": 0.6508835714889659,
+    "spleen_dice": 0.788527528809219
+  },
+  {
+    "case": "amos_0024",
+    "fold": 1,
+    "role": "calib",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6116004468832363,
+    "liver_dice": 0.758997613913603,
+    "spleen_iou": 0.6598474242121204,
+    "spleen_dice": 0.7950699740071954
+  },
+  {
+    "case": "amos_0024",
+    "fold": 1,
+    "role": "calib",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.5455976806180675,
+    "liver_dice": 0.7060021989679605,
+    "spleen_iou": 0.5980387110058685,
+    "spleen_dice": 0.7484658624188638
+  },
+  {
+    "case": "amos_0024",
+    "fold": 1,
+    "role": "calib",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6156852558836321,
+    "liver_dice": 0.7621351419053566,
+    "spleen_iou": 0.686088877413432,
+    "spleen_dice": 0.8138229088681685
+  },
+  {
+    "case": "amos_0018",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6174723408694442,
+    "liver_dice": 0.763502812712745,
+    "spleen_iou": 0.5458865458865458,
+    "spleen_dice": 0.7062439961575409
+  },
+  {
+    "case": "amos_0018",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6708204880585373,
+    "liver_dice": 0.802983316104794,
+    "spleen_iou": 0.6020689655172414,
+    "spleen_dice": 0.751614291863969
+  },
+  {
+    "case": "amos_0018",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7055348056376153,
+    "liver_dice": 0.8273472969364007,
+    "spleen_iou": 0.605109416773938,
+    "spleen_dice": 0.753979025293029
+  },
+  {
+    "case": "amos_0018",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6331312228371139,
+    "liver_dice": 0.7753586655911501,
+    "spleen_iou": 0.5722322565362864,
+    "spleen_dice": 0.7279233130567431
+  },
+  {
+    "case": "amos_0018",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7302437223042836,
+    "liver_dice": 0.8440934798847508,
+    "spleen_iou": 0.6326895683572399,
+    "spleen_dice": 0.7750273911455586
+  },
+  {
+    "case": "amos_0035",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.4736694654790254,
+    "liver_dice": 0.642843563736399,
+    "spleen_iou": 0.5780416361544095,
+    "spleen_dice": 0.7326063177433789
+  },
+  {
+    "case": "amos_0035",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.5001389299703317,
+    "liver_dice": 0.6667901485367398,
+    "spleen_iou": 0.5981722200147584,
+    "spleen_dice": 0.748570413780856
+  },
+  {
+    "case": "amos_0035",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.4858680900288741,
+    "liver_dice": 0.6539854961410908,
+    "spleen_iou": 0.6055973794609505,
+    "spleen_dice": 0.7543577078635599
+  },
+  {
+    "case": "amos_0035",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.47327842858067437,
+    "liver_dice": 0.6424833478850579,
+    "spleen_iou": 0.6044001446056912,
+    "spleen_dice": 0.7534281851541879
+  },
+  {
+    "case": "amos_0035",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.5112883526407342,
+    "liver_dice": 0.6766258096905727,
+    "spleen_iou": 0.661852845482048,
+    "spleen_dice": 0.7965240090678024
+  },
+  {
+    "case": "amos_0043",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.7187204176020339,
+    "liver_dice": 0.8363436080020458,
+    "spleen_iou": 0.45328239954725524,
+    "spleen_dice": 0.6238049806265699
+  },
+  {
+    "case": "amos_0043",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7630980941191369,
+    "liver_dice": 0.8656331677340835,
+    "spleen_iou": 0.5005122473689112,
+    "spleen_dice": 0.6671218422196015
+  },
+  {
+    "case": "amos_0043",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7661056215170114,
+    "liver_dice": 0.8675648977992138,
+    "spleen_iou": 0.5005122473689112,
+    "spleen_dice": 0.6671218422196015
+  },
+  {
+    "case": "amos_0043",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.7215511198524558,
+    "liver_dice": 0.8382569782932682,
+    "spleen_iou": 0.4793891308238382,
+    "spleen_dice": 0.6480906488164845
+  },
+  {
+    "case": "amos_0043",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7788240337215118,
+    "liver_dice": 0.8756616944196769,
+    "spleen_iou": 0.5101880877742947,
+    "spleen_dice": 0.6756616502335236
+  },
+  {
+    "case": "amos_0083",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6500936384085236,
+    "liver_dice": 0.7879475725214281,
+    "spleen_iou": 0.4739207549119212,
+    "spleen_dice": 0.64307494596647
+  },
+  {
+    "case": "amos_0083",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6907453037458197,
+    "liver_dice": 0.8170897203919293,
+    "spleen_iou": 0.520662384435451,
+    "spleen_dice": 0.6847836702803008
+  },
+  {
+    "case": "amos_0083",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7045187460415667,
+    "liver_dice": 0.8266482814315569,
+    "spleen_iou": 0.5403333012233889,
+    "spleen_dice": 0.7015797175770159
+  },
+  {
+    "case": "amos_0083",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6753176049810661,
+    "liver_dice": 0.8061965121994862,
+    "spleen_iou": 0.5215374540691964,
+    "spleen_dice": 0.6855400801004244
+  },
+  {
+    "case": "amos_0083",
+    "fold": 2,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.725683759901941,
+    "liver_dice": 0.8410391020231618,
+    "spleen_iou": 0.6051024368323222,
+    "spleen_dice": 0.753973606851529
+  },
+  {
+    "case": "amos_0085",
+    "fold": 2,
+    "role": "calib",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6686909022414768,
+    "liver_dice": 0.8014556816283407,
+    "spleen_iou": 0.37733098302209384,
+    "spleen_dice": 0.547916205579238
+  },
+  {
+    "case": "amos_0085",
+    "fold": 2,
+    "role": "calib",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7330456375515321,
+    "liver_dice": 0.8459623008972664,
+    "spleen_iou": 0.3630946699573215,
+    "spleen_dice": 0.5327504801536491
+  },
+  {
+    "case": "amos_0085",
+    "fold": 2,
+    "role": "calib",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7444342886988313,
+    "liver_dice": 0.8534965100394842,
+    "spleen_iou": 0.36490816618715827,
+    "spleen_dice": 0.5346999530474221
+  },
+  {
+    "case": "amos_0085",
+    "fold": 2,
+    "role": "calib",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.678667480281149,
+    "liver_dice": 0.80857881415262,
+    "spleen_iou": 0.39129443020650234,
+    "spleen_dice": 0.5624897530114091
+  },
+  {
+    "case": "amos_0085",
+    "fold": 2,
+    "role": "calib",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7522501261372699,
+    "liver_dice": 0.8586104402749396,
+    "spleen_iou": 0.3874892721685446,
+    "spleen_dice": 0.5585474135780915
+  },
+  {
+    "case": "amos_0021",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6690705062763899,
+    "liver_dice": 0.8017282718260376,
+    "spleen_iou": 0.5300102786792474,
+    "spleen_dice": 0.6928192392756588
+  },
+  {
+    "case": "amos_0021",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7038372043829589,
+    "liver_dice": 0.8261789360772317,
+    "spleen_iou": 0.5603908269499845,
+    "spleen_dice": 0.7182698299314558
+  },
+  {
+    "case": "amos_0021",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7168361192486645,
+    "liver_dice": 0.8350664471835227,
+    "spleen_iou": 0.5610979369219824,
+    "spleen_dice": 0.7188503983655241
+  },
+  {
+    "case": "amos_0021",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6842305944963655,
+    "liver_dice": 0.812514149466535,
+    "spleen_iou": 0.5707457314151484,
+    "spleen_dice": 0.726719442873724
+  },
+  {
+    "case": "amos_0021",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7429501550407572,
+    "liver_dice": 0.8525202546866684,
+    "spleen_iou": 0.5997202996112638,
+    "spleen_dice": 0.7497814458652521
+  },
+  {
+    "case": "amos_0036",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.730004905899166,
+    "liver_dice": 0.8439339141870787,
+    "spleen_iou": 0.33010723260269204,
+    "spleen_dice": 0.49636183386019717
+  },
+  {
+    "case": "amos_0036",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7507998526682218,
+    "liver_dice": 0.8576649712689908,
+    "spleen_iou": 0.36503192501018883,
+    "spleen_dice": 0.5348328025477707
+  },
+  {
+    "case": "amos_0036",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7513221023772592,
+    "liver_dice": 0.8580056191347192,
+    "spleen_iou": 0.36136962719888105,
+    "spleen_dice": 0.5308912729931046
+  },
+  {
+    "case": "amos_0036",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.7501808778125605,
+    "liver_dice": 0.8572609692206942,
+    "spleen_iou": 0.3534196122563814,
+    "spleen_dice": 0.522261697785169
+  },
+  {
+    "case": "amos_0036",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7660431299703954,
+    "liver_dice": 0.867524826512291,
+    "spleen_iou": 0.3664174935489878,
+    "spleen_dice": 0.5363185048184561
+  },
+  {
+    "case": "amos_0040",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6747054651142674,
+    "liver_dice": 0.8057601520614031,
+    "spleen_iou": 0.6330346025009207,
+    "spleen_dice": 0.7752862083037997
+  },
+  {
+    "case": "amos_0040",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6807659846919473,
+    "liver_dice": 0.8100663517612999,
+    "spleen_iou": 0.6749181257661415,
+    "spleen_dice": 0.8059117820549232
+  },
+  {
+    "case": "amos_0040",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6807601641395769,
+    "liver_dice": 0.8100622309644934,
+    "spleen_iou": 0.6747206116364568,
+    "spleen_dice": 0.8057709530154431
+  },
+  {
+    "case": "amos_0040",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.689391350681393,
+    "liver_dice": 0.8161416836937592,
+    "spleen_iou": 0.6336909834522648,
+    "spleen_dice": 0.7757782712531948
+  },
+  {
+    "case": "amos_0040",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6942716667151544,
+    "liver_dice": 0.8195517641644859,
+    "spleen_iou": 0.6583302684810592,
+    "spleen_dice": 0.7939676203149257
+  },
+  {
+    "case": "amos_0071",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.6545647203167698,
+    "liver_dice": 0.7912228663880275,
+    "spleen_iou": 0.37055578259092764,
+    "spleen_dice": 0.5407379798732762
+  },
+  {
+    "case": "amos_0071",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.6675109650897438,
+    "liver_dice": 0.8006075870737306,
+    "spleen_iou": 0.4190081719467144,
+    "spleen_dice": 0.5905648469548753
+  },
+  {
+    "case": "amos_0071",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.6673867488693092,
+    "liver_dice": 0.8005182352827003,
+    "spleen_iou": 0.41764065943262013,
+    "spleen_dice": 0.5892052497983117
+  },
+  {
+    "case": "amos_0071",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.6765916706558162,
+    "liver_dice": 0.8071037003197807,
+    "spleen_iou": 0.39715749986791354,
+    "spleen_dice": 0.5685221600363032
+  },
+  {
+    "case": "amos_0071",
+    "fold": 3,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.6960038213053967,
+    "liver_dice": 0.8207573739659263,
+    "spleen_iou": 0.4395512728318711,
+    "spleen_dice": 0.6106781760780082
+  },
+  {
+    "case": "amos_0120",
+    "fold": 3,
+    "role": "calib",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.7316695975355758,
+    "liver_dice": 0.8450452656521207,
+    "spleen_iou": 0.5262380258123857,
+    "spleen_dice": 0.6895884087703552
+  },
+  {
+    "case": "amos_0120",
+    "fold": 3,
+    "role": "calib",
+    "variant": "R1 + guided",
+    "liver_iou": 0.7414208668181217,
+    "liver_dice": 0.8515125561494234,
+    "spleen_iou": 0.5264649053430376,
+    "spleen_dice": 0.6897831761480646
+  },
+  {
+    "case": "amos_0120",
+    "fold": 3,
+    "role": "calib",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.7414115351939838,
+    "liver_dice": 0.851506401801105,
+    "spleen_iou": 0.5322570868607682,
+    "spleen_dice": 0.69473600928319
+  },
+  {
+    "case": "amos_0120",
+    "fold": 3,
+    "role": "calib",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.743927150826808,
+    "liver_dice": 0.8531631042891981,
+    "spleen_iou": 0.5638556134835038,
+    "spleen_dice": 0.7211095559231454
+  },
+  {
+    "case": "amos_0120",
+    "fold": 3,
+    "role": "calib",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.7604092239793112,
+    "liver_dice": 0.8639005222438527,
+    "spleen_iou": 0.5933810265660873,
+    "spleen_dice": 0.7448074461447418
+  },
+  {
+    "case": "amos_0014",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.4150668608499934,
+    "liver_dice": 0.5866392215568862,
+    "spleen_iou": 0.3823311061618411,
+    "spleen_dice": 0.5531686358754028
+  },
+  {
+    "case": "amos_0014",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.4382301886056445,
+    "liver_dice": 0.6094020165582896,
+    "spleen_iou": 0.4586372070944634,
+    "spleen_dice": 0.6288571344043076
+  },
+  {
+    "case": "amos_0014",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.4387210674677877,
+    "liver_dice": 0.6098764762511695,
+    "spleen_iou": 0.45868036076468305,
+    "spleen_dice": 0.6288976983610437
+  },
+  {
+    "case": "amos_0014",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.413738976568966,
+    "liver_dice": 0.58531169250646,
+    "spleen_iou": 0.3773015281401416,
+    "spleen_dice": 0.547885151408546
+  },
+  {
+    "case": "amos_0014",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.44185353053435117,
+    "liver_dice": 0.6128965545766638,
+    "spleen_iou": 0.4171533591995099,
+    "spleen_dice": 0.5887201360269748
+  },
+  {
+    "case": "amos_0016",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.38248639132151435,
+    "liver_dice": 0.5533311484620066,
+    "spleen_iou": 0.4307117020236582,
+    "spleen_dice": 0.6020943302755428
+  },
+  {
+    "case": "amos_0016",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.4082388336033326,
+    "liver_dice": 0.5797863599013969,
+    "spleen_iou": 0.44230217328915444,
+    "spleen_dice": 0.6133280272059621
+  },
+  {
+    "case": "amos_0016",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.40790545768259034,
+    "liver_dice": 0.5794500695437348,
+    "spleen_iou": 0.4419792997366843,
+    "spleen_dice": 0.6130175375158199
+  },
+  {
+    "case": "amos_0016",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.38031054700083755,
+    "liver_dice": 0.551050700622672,
+    "spleen_iou": 0.45088241029641185,
+    "spleen_dice": 0.6215285361469062
+  },
+  {
+    "case": "amos_0016",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.4126791052468818,
+    "liver_dice": 0.584250313767841,
+    "spleen_iou": 0.5017161263068962,
+    "spleen_dice": 0.6681903690289913
+  },
+  {
+    "case": "amos_0051",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.2696011092013878,
+    "liver_dice": 0.42470206940977534,
+    "spleen_iou": 0.3492160910561848,
+    "spleen_dice": 0.5176577619717145
+  },
+  {
+    "case": "amos_0051",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.28484224461278224,
+    "liver_dice": 0.44338866628506013,
+    "spleen_iou": 0.34384470786818583,
+    "spleen_dice": 0.5117328004567514
+  },
+  {
+    "case": "amos_0051",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.2907061011294336,
+    "liver_dice": 0.4504605670881248,
+    "spleen_iou": 0.35473970921087966,
+    "spleen_dice": 0.5237016480715864
+  },
+  {
+    "case": "amos_0051",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.27494042968119387,
+    "liver_dice": 0.4312992564679187,
+    "spleen_iou": 0.3515831753598979,
+    "spleen_dice": 0.5202538501062338
+  },
+  {
+    "case": "amos_0051",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.29709178136168507,
+    "liver_dice": 0.4580890660640815,
+    "spleen_iou": 0.3642053050706245,
+    "spleen_dice": 0.5339450062492899
+  },
+  {
+    "case": "amos_0059",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.36173011192279336,
+    "liver_dice": 0.5312801835776729,
+    "spleen_iou": 0.468539088863892,
+    "spleen_dice": 0.6381023050961055
+  },
+  {
+    "case": "amos_0059",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R1 + guided",
+    "liver_iou": 0.3641063515509601,
+    "liver_dice": 0.533838657282079,
+    "spleen_iou": 0.5726244058385563,
+    "spleen_dice": 0.728240517840903
+  },
+  {
+    "case": "amos_0059",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.3139228457355391,
+    "liver_dice": 0.47784060799978534,
+    "spleen_iou": 0.5726244058385563,
+    "spleen_dice": 0.728240517840903
+  },
+  {
+    "case": "amos_0059",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.3683069658805441,
+    "liver_dice": 0.5383396782512587,
+    "spleen_iou": 0.4786440677966102,
+    "spleen_dice": 0.6474094452086199
+  },
+  {
+    "case": "amos_0059",
+    "fold": 4,
+    "role": "eval",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.3199543718166384,
+    "liver_dice": 0.4847961090901783,
+    "spleen_iou": 0.5311229277447607,
+    "spleen_dice": 0.6937691521961185
+  },
+  {
+    "case": "amos_0063",
+    "fold": 4,
+    "role": "calib",
+    "variant": "R0 hard 28x28",
+    "liver_iou": 0.20423216405863304,
+    "liver_dice": 0.3391906812558598,
+    "spleen_iou": 0.25235049058665515,
+    "spleen_dice": 0.40300298116774524
+  },
+  {
+    "case": "amos_0063",
+    "fold": 4,
+    "role": "calib",
+    "variant": "R1 + guided",
+    "liver_iou": 0.21270547521937955,
+    "liver_dice": 0.3507949449653486,
+    "spleen_iou": 0.2842386135475008,
+    "spleen_dice": 0.44265701178745553
+  },
+  {
+    "case": "amos_0063",
+    "fold": 4,
+    "role": "calib",
+    "variant": "R2 + guided + 3D cleanup",
+    "liver_iou": 0.21992337427584574,
+    "liver_dice": 0.36055276735129965,
+    "spleen_iou": 0.2893448795180723,
+    "spleen_dice": 0.44882464593371296
+  },
+  {
+    "case": "amos_0063",
+    "fold": 4,
+    "role": "calib",
+    "variant": "R3 56x56 hard",
+    "liver_iou": 0.20751509524634593,
+    "liver_dice": 0.34370600593446105,
+    "spleen_iou": 0.286120218579235,
+    "spleen_dice": 0.4449354180829368
+  },
+  {
+    "case": "amos_0063",
+    "fold": 4,
+    "role": "calib",
+    "variant": "R3 56x56 + guided + 3D cleanup",
+    "liver_iou": 0.22032064071742302,
+    "liver_dice": 0.36108647738334926,
+    "spleen_iou": 0.33556397856489345,
+    "spleen_dice": 0.5025052845846708
+  }
+]

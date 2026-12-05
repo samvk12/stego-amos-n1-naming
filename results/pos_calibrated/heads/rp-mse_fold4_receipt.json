@@ -1,0 +1,49 @@
+{
+  "fold": 4,
+  "kind": "rp-mse",
+  "alpha": 0.0,
+  "sigma": 0.1,
+  "seed": 0,
+  "updates": 500,
+  "train_cases": [
+    "amos_0038",
+    "amos_0075",
+    "amos_0087",
+    "amos_0092",
+    "amos_0097",
+    "amos_0006",
+    "amos_0009",
+    "amos_0010",
+    "amos_0023",
+    "amos_0024",
+    "amos_0018",
+    "amos_0035",
+    "amos_0043",
+    "amos_0083",
+    "amos_0085",
+    "amos_0021",
+    "amos_0036",
+    "amos_0040",
+    "amos_0071",
+    "amos_0120"
+  ],
+  "training_slices": 713,
+  "patches_per_slice": 128,
+  "tau": 0.1,
+  "labels_opened": 0,
+  "seconds": 176.27580033799995,
+  "initial_monitor": {
+    "step": 0,
+    "relation_r": 0.811999499797821,
+    "code_std": 0.02546849101781845,
+    "mean_code_cosine": 0.9537696838378906,
+    "mean_feature_cosine": 0.5458961725234985
+  },
+  "final_monitor": {
+    "step": 500,
+    "relation_r": 0.9940526485443115,
+    "code_std": 0.07849264144897461,
+    "mean_code_cosine": 0.5586799383163452,
+    "mean_feature_cosine": 0.5458961725234985
+  }
+}

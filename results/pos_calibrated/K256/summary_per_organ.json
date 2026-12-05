@@ -1,0 +1,14 @@
+{
+  "head": "rp-mse+cpos1.0",
+  "chosen_tau_liver": 1.5,
+  "chosen_tau_spleen": 2.5,
+  "eval": {
+    "cases": 20,
+    "liver_iou": 58.26526077693326,
+    "liver_dice": 73.33965322074808,
+    "spleen_iou": 35.34824028257698,
+    "spleen_dice": 48.791311723499675,
+    "miou_liver_spleen": 46.80675052975512,
+    "mean_dice_liver_spleen": 61.065482472123875
+  }
+}

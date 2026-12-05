@@ -126,6 +126,55 @@ python -m amos_stego.diagnose
 python -m amos_stego.compare
 ```
 
+## Improved pipeline: position-aware clustering, multi-cluster text naming, refinement
+
+**Constraints kept:**
+- frozen BiomedCLIP, plus a segmentation head distilled from BiomedCLIP's feature relationships (RP-MSE)
+- no labels and no pseudo-labels in training or inference
+- clusters named with text prompts only
+
+**Evaluation:** 25 AMOS cases (first 5 of each original fold).
+- **Calibration (settings only):** case 5 of each fold. These choose every setting.
+- **Evaluation:** cases 1–4 of each fold, 20 in total. They are scored once and never used for tuning.
+- Every case is processed by models fitted without its fold.
+
+**Pipeline:**
+1. **Head:** RP-MSE, unchanged. It is a pure BiomedCLIP relational distiller; no position enters its training target.
+2. **Clustering:** spherical K-means with **K=128** on `[normalized head code, λ·(body-normalized x, y)]`, λ=1. The generic body coordinates are computed from the body outline, not from labels or organ rules.
+3. **Naming (text prompts only):**
+   - each cluster leans to liver or spleen by its N1 z-scores
+   - it joins that organ if the z-score passes τ, with separate τ per organ (liver 1.5, spleen 2.5, chosen on calibration)
+   - liver and spleen never share a cluster
+   - patches outside the body are background
+4. **Refinement (label-free, fixed in advance):**
+   - finer features: 4 half-patch-shifted 448 crops interleaved into a 56×56 grid
+   - guided-filter rendering with the CT slice as guide
+   - hole filling and the largest 3D component per organ
+
+**How settings were chosen (all on calibration cases):**
+- **Stage 1, encoder:** at K=32, adding position to the head's training target (`rp-pos`, α>0) hurt (cluster ceiling 11–28). Adding position at clustering helped (38). RP-MSE + position ≈ frozen + position at K=32.
+- **Ceiling by K:** the cluster ceiling (best possible cluster set, labels used diagnostically) rose with K: 37.9 / 44.2 / 56.5 / 61.3 at K = 32 / 64 / 128 / 256. RP-MSE + position was best at K=128 and 256.
+- **Stage 2, K:** real N1 naming on calibration preferred K=128 over K=256 (47.7 vs 40.7). With only 25 crops per cluster at K=256, text naming becomes unreliable.
+
+**Results on the 20 evaluation cases** (every third slice; case-pooled; mIoU = mean of liver and spleen IoU):
+
+| Step | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice |
+|---|---:|---:|---:|---:|
+| RP-MSE + position, K=128, shared τ | 55.36 / 70.01 | 33.37 / 48.44 | 44.36 | 59.22 |
+| + per-organ τ | 56.35 / 71.19 | 43.88 / 59.58 | 50.11 | 65.38 |
+| + guided rendering | 59.62 / 73.76 | 48.53 / 63.80 | 54.08 | 68.78 |
+| + 3D cleanup | 59.90 / 73.86 | 48.94 / 64.16 | 54.42 | 69.01 |
+| **+ 56×56 fine grid (final)** | **61.13 / 74.78** | **50.95 / 65.79** | **56.04** | **70.29** |
+
+For reference, the earlier RP-MSE pipeline (K=32, single-cluster naming, 10 cases) scored mIoU 30.23 / mean Dice 41.47.
+
+**Caveats:**
+- **Per-organ thresholds were added after seeing stage-2 evaluation numbers.** Their values were still chosen on calibration cases only.
+- **Small sample:** one seed, 20 evaluation cases, development data.
+- **Fold 4 is weak:** liver IoU is 30–44 on all four of its evaluation cases.
+
+Detailed outputs are in `results/pos_calibrated/`.
+
 ## Known gaps (from diagnostics on this run)
 
 - **Spleen naming fails:**

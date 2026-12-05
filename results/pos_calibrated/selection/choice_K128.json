@@ -1,0 +1,33 @@
+{
+  "best": "rp-mse+cpos1.0",
+  "table": {
+    "rp-mse": {
+      "single_liver": 44.59507035429359,
+      "set_liver": 60.547586534836796,
+      "single_spleen": 21.091450313935102,
+      "set_spleen": 26.78324400850834,
+      "set_mean": 43.66541527167257
+    },
+    "rp-mse+cpos0.5": {
+      "single_liver": 51.007426818953824,
+      "set_liver": 64.12502481759047,
+      "single_spleen": 35.61159008189263,
+      "set_spleen": 38.82508342918567,
+      "set_mean": 51.47505412338807
+    },
+    "rp-mse+cpos1.0": {
+      "single_liver": 44.55436803096743,
+      "set_liver": 67.38431958628796,
+      "single_spleen": 41.8835780845466,
+      "set_spleen": 45.559774383243266,
+      "set_mean": 56.47204698476561
+    },
+    "frozen+cpos1.0": {
+      "single_liver": 43.11941448659889,
+      "set_liver": 66.83510167862737,
+      "single_spleen": 38.195216441422744,
+      "set_spleen": 42.515479368320456,
+      "set_mean": 54.67529052347391
+    }
+  }
+}
