@@ -1,0 +1,67 @@
+{
+  "tau_liver": 1.5,
+  "tau_spleen": 2.5,
+  "k": 128,
+  "variants": {
+    "R0 hard 28x28": {
+      "cases": 20,
+      "liver_iou": 56.3513465018285,
+      "liver_dice": 71.18824103575753,
+      "spleen_iou": 43.87711784420184,
+      "spleen_dice": 59.579057003735116,
+      "miou_liver_spleen": 50.11423217301517,
+      "mean_dice_liver_spleen": 65.38364901974631,
+      "liver_bf1": 16.68184729853263,
+      "spleen_bf1": 20.70212601464662,
+      "mean_bf1": 18.691986656589627
+    },
+    "R1 + guided": {
+      "cases": 20,
+      "liver_iou": 59.62332646663198,
+      "liver_dice": 73.75894140734036,
+      "spleen_iou": 48.52904055296698,
+      "spleen_dice": 63.801541580641,
+      "miou_liver_spleen": 54.07618350979948,
+      "mean_dice_liver_spleen": 68.78024149399067,
+      "liver_bf1": 18.392132693227992,
+      "spleen_bf1": 28.002557672215815,
+      "mean_bf1": 23.197345182721904
+    },
+    "R2 + guided + 3D cleanup": {
+      "cases": 20,
+      "liver_iou": 59.90104599460122,
+      "liver_dice": 73.85796999193578,
+      "spleen_iou": 48.93527781428681,
+      "spleen_dice": 64.16179340612746,
+      "miou_liver_spleen": 54.41816190444402,
+      "mean_dice_liver_spleen": 69.00988169903161,
+      "liver_bf1": 18.632326715058454,
+      "spleen_bf1": 28.472765214531805,
+      "mean_bf1": 23.55254596479513
+    },
+    "R3 56x56 hard": {
+      "cases": 20,
+      "liver_iou": 57.17426669820207,
+      "liver_dice": 71.80815660695934,
+      "spleen_iou": 45.966207894503405,
+      "spleen_dice": 61.43520126651677,
+      "miou_liver_spleen": 51.57023729635274,
+      "mean_dice_liver_spleen": 66.62167893673805,
+      "liver_bf1": 14.021222533729519,
+      "spleen_bf1": 21.53979189819059,
+      "mean_bf1": 17.780507215960053
+    },
+    "R3 56x56 + guided + 3D cleanup": {
+      "cases": 20,
+      "liver_iou": 61.133313203923315,
+      "liver_dice": 74.78078807535341,
+      "spleen_iou": 50.95344389731573,
+      "spleen_dice": 65.79285448018459,
+      "miou_liver_spleen": 56.04337855061952,
+      "mean_dice_liver_spleen": 70.28682127776901,
+      "liver_bf1": 16.989127554616474,
+      "spleen_bf1": 31.137647242142645,
+      "mean_bf1": 24.06338739837956
+    }
+  }
+}

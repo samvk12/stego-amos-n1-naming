@@ -1,0 +1,52 @@
+{
+  "k": 128,
+  "mean": {
+    "single_liver": 53.278654022092255,
+    "set_liver": 64.59278873214717,
+    "single_spleen": 37.58159648918479,
+    "set_spleen": 39.01928342371328,
+    "set_mean": 51.80603607793023
+  },
+  "per_case": [
+    {
+      "case": "amos_0097",
+      "fold": 0,
+      "single_liver": 0.6619718309859155,
+      "set_liver": 0.6624040920716112,
+      "single_spleen": 0.3557692307692308,
+      "set_spleen": 0.3584905660377358
+    },
+    {
+      "case": "amos_0024",
+      "fold": 1,
+      "single_liver": 0.6127946127946128,
+      "set_liver": 0.6321070234113713,
+      "single_spleen": 0.14824797843665768,
+      "set_spleen": 0.1509433962264151
+    },
+    {
+      "case": "amos_0085",
+      "fold": 2,
+      "single_liver": 0.6794625719769674,
+      "set_liver": 0.6800766283524904,
+      "single_spleen": 0.5422343324250681,
+      "set_spleen": 0.5434782608695652
+    },
+    {
+      "case": "amos_0120",
+      "fold": 3,
+      "single_liver": 0.44680851063829785,
+      "set_liver": 0.7516129032258064,
+      "single_spleen": 0.5328282828282829,
+      "set_spleen": 0.5909090909090909
+    },
+    {
+      "case": "amos_0063",
+      "fold": 4,
+      "single_liver": 0.2628951747088186,
+      "set_liver": 0.5034387895460798,
+      "single_spleen": 0.3,
+      "set_spleen": 0.30714285714285716
+    }
+  ]
+}

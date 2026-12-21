@@ -123,6 +123,67 @@ Detailed outputs are in `results/pos_calibrated/`:
 - the N1 z-scores for each fold
 - per-stage summaries and per-case scores
 
+## Experiment: boundary-aware distillation head
+
+**Idea:** the head should learn that two neighbouring patches belong to different clusters when there is evidence of an anatomical boundary between them, without labels.
+
+**Boundary evidence** (`boundary.py`, label-free): for each pair of 8-connected neighbouring body patches, the evidence is (edge strength along the segment joining the patch centres, normalized per slice) × (difference in the patches' mean intensity, full evidence at ≈40 HU). Requiring both stops vessels inside an organ from counting as a boundary.
+
+Checked on calibration cases only:
+
+| Pair type | Median evidence |
+|---|---:|
+| inside the liver | 0.008 |
+| across the liver's edge | 0.45 (AUC 0.93 against liver-internal pairs) |
+| across the spleen's edge | 0.60 |
+
+The evidence is weak where liver and spleen touch, since their intensities are similar. Numbers are in `results/boundary_aware/boundary_evidence_check.json`.
+
+**Head** (`train_rp.py`, `rp-bd-<β>`):
+- **Loss:** RP-MSE relational distillation plus a neighbour term. For adjacent patch pairs, the target similarity is BiomedCLIP's cosine minus β × evidence, so neighbours across an edge are pushed apart and same-tissue neighbours stay together.
+- **Neighbour pairs:** 64 per slice, half uniform and half weighted by evidence.
+- **Everything else** (architecture, budget, seeds) matches RP-MSE. No labels or pseudo-labels.
+
+**Choosing β** (calibration cases, K=128 with position; best possible cluster set, mean of liver and spleen):
+
+| Head | Best single liver cluster | Liver set | Spleen set | Mean |
+|---|---:|---:|---:|---:|
+| RP-MSE | 44.6 | 67.4 | 45.6 | **56.5** |
+| rp-bd β=0.25 | 41.9 | 67.6 | 41.2 | 54.4 |
+| rp-bd β=0.5 | 48.8 | 67.3 | 40.6 | 53.9 |
+| rp-bd β=1.0 | 53.3 | 64.6 | 39.0 | 51.8 |
+
+The best single liver cluster rises with β, so the liver becomes more coherent. But the spleen ceiling falls, and none beats RP-MSE. β=0.25, the best on calibration, went through the full pipeline.
+
+**Full pipeline on the 20 evaluation cases** (identical naming, per-organ thresholds, 56×56 grid and refinement; boundary F1 at a 2-pixel tolerance):
+
+| Head | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice | Boundary F1 (liver / spleen) |
+|---|---:|---:|---:|---:|---:|
+| **RP-MSE (current)** | 61.13 / 74.78 | 50.95 / 65.79 | **56.04** | **70.29** | 24.06 (17.0 / 31.1) |
+| Boundary-aware, β=0.25 | 57.82 / 71.48 | 48.78 / 63.58 | 53.30 | 67.53 | **25.04** (19.4 / 30.7) |
+| Frozen BiomedCLIP, no head | 63.17 / 76.77 | 46.48 / 61.87 | 54.83 | 69.32 | 23.09 (16.8 / 29.4) |
+
+Case by case against RP-MSE (bootstrap over the 20 cases):
+- **Boundary-aware:** −2.74 mIoU (95% CI −8.71 to +2.95), better on 9/20 cases.
+- **Frozen:** −1.22 mIoU (95% CI −3.54 to +1.04), better on 9/20 cases.
+
+**Conclusions:**
+- **The boundary term doesn't improve overlap.** It gives slightly better liver edges (boundary F1 +2.4 on liver), but lower IoU, mainly because the spleen gets worse. Pushing apart neighbours with intensity edges also separates organ interiors from their own bright rims and vessels, which fragments small organs.
+- **The head itself adds little over frozen features:** +1.2 mIoU and +1.0 Dice, inside the noise of 20 cases. Frozen features give the best liver; the RP-MSE head gives the better spleen.
+- **Boundary F1 is low for every arm (23–25).** The edges are the 56×56 grid's boundaries refined by a guided filter, still several pixels from the true contour. Edge accuracy remains a gap.
+
+Reproduce:
+
+```bash
+python -m amos_stego.final --work work25 --base rp-bd-0.25
+```
+
+```bash
+python -m amos_stego.final --work work25 --base frozen
+```
+
+Outputs are in `results/boundary_aware/`.
+
 ## Known gaps
 
 - **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.

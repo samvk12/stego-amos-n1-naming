@@ -1,0 +1,8 @@
+{
+  "scope": "5 calibration cases only (labels used diagnostically)",
+  "neighbour_pairs": 445964,
+  "auc_any_label_change": 0.612,
+  "liver_internal_pairs": {"median": 0.008, "p90": 0.146},
+  "liver_boundary_pairs": {"median": 0.448, "auc_vs_liver_internal": 0.929},
+  "spleen_boundary_pairs": {"median": 0.601}
+}
