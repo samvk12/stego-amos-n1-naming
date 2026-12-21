@@ -20,7 +20,7 @@ from pathlib import Path
 
 import torch
 
-from . import data, features, n1, refine, train_rp
+from . import boundary, data, features, n1, refine, train_rp
 
 
 def main():
@@ -30,28 +30,34 @@ def main():
     ap.add_argument("--n-eval", type=int, default=4)
     ap.add_argument("--k", type=int, default=128)
     ap.add_argument("--lam", type=float, default=1.0, help="weight of the body-coordinate prior at clustering")
+    ap.add_argument("--base", default="rp-mse", help="head: rp-mse (default), rp-bd-<beta> (boundary-aware) or frozen (no head)")
     a = ap.parse_args()
     work = Path(a.work)
     folds = data.subset_folds(a.cases_per_fold)
     cases = [c for f in sorted(folds) for c in folds[f]]
     data.fetch_cases(cases, work / "amos")
     features.extract(cases, work / "amos", work / "features")
-    for f in sorted(folds):
-        train_rp.train_fold(f, [c for c in cases if c not in folds[f]], work / "features", work / "heads_rp-mse", "rp-mse")
+    heads = work / f"heads_{a.base}"
+    if a.base.startswith("rp-bd"):
+        boundary.precompute(cases, work / "features", work / "boundary")
+    if a.base != "frozen":
+        for f in sorted(folds):
+            train_rp.train_fold(f, [c for c in cases if c not in folds[f]], work / "features", heads, a.base)
     # same CPU numerics as the reported run (head training sets 2 deterministic threads)
     torch.use_deterministic_algorithms(False); torch.set_num_threads(4)
-    head = f"rp-mse+cpos{a.lam}"
+    head = f"{a.base}+cpos{a.lam}"
     out = work / f"n1_{head}_K{a.k}_cal"
-    shared = n1.run_calibrated(folds, a.n_eval, work / "amos", work / "features", work / "heads_rp-mse", out, a.k, head)
-    per_organ = n1.rescore_per_organ(folds, a.n_eval, work / "amos", work / "features", work / "heads_rp-mse", out, head)
+    shared = n1.run_calibrated(folds, a.n_eval, work / "amos", work / "features", heads, out, a.k, head)
+    per_organ = n1.rescore_per_organ(folds, a.n_eval, work / "amos", work / "features", heads, out, head)
     refine.extract_fine(cases, work / "amos", work / "features", work / "fine")
-    stages = refine.evaluate(folds, a.n_eval, work, a.k, a.lam, "rp-mse", work / "fine")
+    stages = refine.evaluate(folds, a.n_eval, work, a.k, a.lam, a.base, work / "fine")
     report = dict(shared_threshold=shared["eval"], per_organ_threshold=per_organ["eval"], refinement=stages)
     (out / "final_report.json").write_text(json.dumps(report, indent=2))
     final = stages["R3 56x56 + guided + 3D cleanup"]
-    print(f"FINAL (evaluation cases): liver {final['liver_iou']:.2f}/{final['liver_dice']:.2f}  "
+    print(f"FINAL [{a.base}] (evaluation cases): liver {final['liver_iou']:.2f}/{final['liver_dice']:.2f}  "
           f"spleen {final['spleen_iou']:.2f}/{final['spleen_dice']:.2f}  "
-          f"mIoU {final['miou_liver_spleen']:.2f}  mean Dice {final['mean_dice_liver_spleen']:.2f}", flush=True)
+          f"mIoU {final['miou_liver_spleen']:.2f}  mean Dice {final['mean_dice_liver_spleen']:.2f}  "
+          f"boundary F1 {final.get('mean_bf1', float('nan')):.2f}", flush=True)
 
 
 if __name__ == "__main__":

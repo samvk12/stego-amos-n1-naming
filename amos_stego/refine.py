@@ -68,10 +68,14 @@ def extract_fine(cases, data_root, cache, out, batch=4):
 
 
 def fine_codes(head, lam, tok, body, j):
-    """Codes of sampled slice j on the 56x56 grid (same encoder as 'rp-mse+cpos<lam>')."""
+    """Codes of sampled slice j on the 56x56 grid (same encoder as '<base>+cpos<lam>');
+    head=None means no head (frozen BiomedCLIP tokens)."""
     x = F.normalize(torch.from_numpy(np.asarray(tok[j], np.float32)).permute(2, 0, 1)[None], dim=1)
-    with torch.no_grad():
-        c = head.embed(x)[0].permute(1, 2, 0).reshape(-1, 70).numpy()
+    if head is None:
+        c = x[0].permute(1, 2, 0).reshape(-1, x.shape[1]).numpy()
+    else:
+        with torch.no_grad():
+            c = head.embed(x)[0].permute(1, 2, 0).reshape(-1, 70).numpy()
     c = n1.normalize(c)
     b = body[j].reshape(56, 56)
     gy, gx = np.mgrid[:56, :56].astype(np.float32)
@@ -120,7 +124,30 @@ def cleanup(stack):
     return lab == counts.argmax()
 
 
-def scores(pred, truth):
+BF_TOL = 2  # boundary F1 tolerance, native pixels
+
+
+def boundary_f1(pred, truth, tol=BF_TOL):
+    """Boundary F1 over a stack of 2D slices: predicted / true organ edges (mask minus its
+    erosion) count as matched when within `tol` pixels of the other's edge; pooled over slices."""
+    tp_p = n_p = tp_t = n_t = 0
+    for p, y in zip(pred, truth):
+        bp, by = p & ~ndi.binary_erosion(p), y & ~ndi.binary_erosion(y)
+        if bp.any():
+            n_p += int(bp.sum())
+            if by.any():
+                tp_p += int((ndi.distance_transform_edt(~by)[bp] <= tol).sum())
+        if by.any():
+            n_t += int(by.sum())
+            if bp.any():
+                tp_t += int((ndi.distance_transform_edt(~bp)[by] <= tol).sum())
+    if n_p == 0 and n_t == 0:
+        return 1.0
+    prec, rec = (tp_p / n_p if n_p else 0.0), (tp_t / n_t if n_t else 0.0)
+    return 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+
+
+def scores(pred, truth, with_boundary=True):
     out = {}
     for organ in ("liver", "spleen"):
         p, y = pred[organ], truth[organ]
@@ -128,6 +155,8 @@ def scores(pred, truth):
         u = tp + fp + fn
         out[f"{organ}_iou"] = tp / u if u else 1.0
         out[f"{organ}_dice"] = 2 * tp / (2 * tp + fp + fn) if u else 1.0
+        if with_boundary:
+            out[f"{organ}_bf1"] = boundary_f1(p, y)
     return out
 
 
@@ -140,7 +169,7 @@ def evaluate(all_folds, n_eval, work, k, lam=1.0, base="rp-mse", fine_dir=None):
     rows = []
     for f in sorted(all_folds):
         encode = n1.make_encoder(head_name, work / f"heads_{base}", f)
-        head = train_rp.load(work / f"heads_{base}" / f"fold{f}/final.pt")
+        head = None if base == "frozen" else train_rp.load(work / f"heads_{base}" / f"fold{f}/final.pt")
         centres, z = np.load(out / f"fold{f}_centres.npy"), np.load(out / f"fold{f}_N1_z.npy")
         lset, sset = n1.organ_sets_split(z, tl, ts)
         for i, c in enumerate(all_folds[f]):

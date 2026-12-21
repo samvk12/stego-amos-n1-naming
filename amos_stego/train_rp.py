@@ -31,7 +31,7 @@ from torch import nn
 from src2 import utils
 from src2.modules import StegoHead
 
-from . import features, positions
+from . import boundary, features, positions
 from .train_p1 import CONFIG
 
 
@@ -94,16 +94,53 @@ def monitor(head, t_fixed, p_fixed=None, alpha=0.0):
                 mean_feature_cosine=float(a.mean()))
 
 
+NB_PAIRS = 64  # neighbour pairs per slice for the boundary term (half uniform, half evidence-weighted)
+
+
 def parse(kind):
-    """'rp-kl', 'rp-mse' or 'rp-pos:<alpha>' -> (loss kind, alpha)."""
+    """'rp-kl', 'rp-mse', 'rp-pos-<alpha>' or 'rp-bd-<beta>' -> (loss kind, alpha or beta)."""
     if kind.startswith("rp-pos"):   # 'rp-pos-0.5' -> alpha 0.5
         return "rp-pos", float(kind[len("rp-pos-"):]) if len(kind) > len("rp-pos") else 0.5
+    if kind.startswith("rp-bd"):    # 'rp-bd-0.5' -> beta 0.5 (boundary-aware RP-MSE)
+        return "rp-bd", float(kind[len("rp-bd-"):]) if len(kind) > len("rp-bd") else 0.5
     return kind, 0.0
 
 
-def train_fold(fold, train_cases, cache, out, kind, updates=None):
+def boundary_loss(head, arrays, evidence, rows, ids, rng, beta):
+    """Neighbour pairs (i, j): student cosine must match the frozen cosine lowered by
+    beta * boundary evidence, so adjacent patches separated by an anatomical edge are
+    pushed apart and adjacent patches of the same tissue stay together."""
+    ti, tj, bs = [], [], []
+    for i in ids:
+        c, z = rows[i]
+        ev, ok, zmap = evidence[c]
+        j = zmap[z]
+        flat = np.flatnonzero(ok[j].ravel())
+        if not len(flat):
+            continue
+        w = ev[j].ravel()[flat]
+        half = NB_PAIRS // 2
+        pick = rng.choice(flat, half, replace=len(flat) < half)
+        if w.sum() > 0:
+            pick = np.concatenate([pick, rng.choice(flat, half, replace=True, p=w / w.sum())])
+        patch, k = np.divmod(pick, 8)
+        r, col = np.divmod(patch, 28)
+        dr, dc = np.array(boundary.NEIGHBOURS)[k].T
+        nb = (r + dr) * 28 + (col + dc)
+        tok = np.asarray(arrays[c][z], np.float32)
+        ti.append(tok[patch]); tj.append(tok[nb]); bs.append(ev[j][patch, k])
+    ti = F.normalize(torch.from_numpy(np.concatenate(ti)), dim=1)
+    tj = F.normalize(torch.from_numpy(np.concatenate(tj)), dim=1)
+    b = torch.from_numpy(np.concatenate(bs).astype(np.float32))
+    target = ((ti * tj).sum(1) - beta * b).clamp(-1, 1)
+    zi = F.normalize(head.cluster2(head.dropout(ti[..., None, None]))[..., 0, 0], dim=1)
+    zj = F.normalize(head.cluster2(head.dropout(tj[..., None, None]))[..., 0, 0], dim=1)
+    return (((zi * zj).sum(1) - target) ** 2).mean()
+
+
+def train_fold(fold, train_cases, cache, out, kind, updates=None, boundary_dir=None):
     kind, alpha = parse(kind)
-    assert kind in ("rp-kl", "rp-mse", "rp-pos")
+    assert kind in ("rp-kl", "rp-mse", "rp-pos", "rp-bd")
     dest = Path(out) / f"fold{fold}"
     ck, rec = dest / "final.pt", dest / "receipt.json"
     if rec.exists():
@@ -118,6 +155,12 @@ def train_fold(fold, train_cases, cache, out, kind, updates=None):
         meta, tok, body, _ = features.load(cache, c)
         arrays[c], bodies[c] = tok, body
         rows.extend((c, z) for z in meta["sampled"])
+    evidence = {}
+    if kind == "rp-bd":   # label-free boundary evidence (boundary.py), precomputed per case
+        bdir = Path(boundary_dir) if boundary_dir else Path(cache).parent / "boundary"
+        for c in train_cases:
+            ev, ok, zs = boundary.load(bdir, c)
+            evidence[c] = (ev, ok, {int(z): j for j, z in enumerate(zs)})
 
     def sample(ii, rng, with_pos=False):
         t, p = [], []
@@ -152,10 +195,15 @@ def train_fold(fold, train_cases, cache, out, kind, updates=None):
             if pos:
                 x = torch.cat([x, positions.encoding(p)[..., None, None]], dim=1)
             z = F.normalize(head.cluster2(x)[..., 0, 0], dim=1)
-            loss = relation_loss(t, z, kind, p if pos else None, alpha)
+            loss = relation_loss(t, z, "rp-mse" if kind == "rp-bd" else kind, p if pos else None, alpha if pos else 0.0)
+            entry = dict(step=step, relation=float(loss.detach()))
+            if kind == "rp-bd":
+                lb = boundary_loss(head, arrays, evidence, rows, ids, rng, alpha)
+                loss = loss + lb
+                entry["boundary"] = float(lb.detach())
             assert torch.isfinite(loss)
             optim.zero_grad(set_to_none=True); loss.backward(); optim.step()
-            entry = dict(step=step, loss=float(loss.detach()))
+            entry["loss"] = float(loss.detach())
             if step % ns["monitor_every"] == 0:
                 entry["monitor"] = mon(); monitors.append(dict(step=step, **entry["monitor"]))
             print(json.dumps(entry), file=log, flush=True)
@@ -165,7 +213,7 @@ def train_fold(fold, train_cases, cache, out, kind, updates=None):
                                    labels_opened=0, seconds=time.monotonic() - start,
                                    initial_monitor=monitors[0], final_monitor=monitors[-1]), indent=2))
     m = monitors[-1]
-    print(f"{kind}{'-' + str(alpha) if pos else ''} fold {fold}: {steps} updates, relation r {monitors[0]['relation_r']:.3f} -> {m['relation_r']:.3f}, "
+    print(f"{kind}{'-' + str(alpha) if kind in ('rp-pos', 'rp-bd') else ''} fold {fold}: {steps} updates, relation r {monitors[0]['relation_r']:.3f} -> {m['relation_r']:.3f}, "
           f"code_std {m['code_std']:.4f}", flush=True)
     return ck
 
