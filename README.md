@@ -248,7 +248,9 @@ Outputs are in `results/neighbourhood/`.
 
 ## Known gaps
 
-- **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.
+- **Fold 4 fails on liver** (30–44 liver IoU on all four evaluation cases with K-means assignment, and 22 on its calibration case).
+  - **Not a scan-type problem.** Aorta HU shows three of the four are non-contrast scans, but non-contrast cases in other folds score 69–78 liver IoU, and fold 4's contrast-enhanced amos_0059 also fails.
+  - **A fold-level model problem.** Fold 4's clusters have the lowest liver ceiling of any fold (54.8 on calibration, against 66–74), and text naming then picks only a small posterior part of the liver.
 - **Parts of the liver are missed.** The left lobe and the front of the liver often fall into clusters that text naming doesn't select. The largest-component cleanup can also drop a separately connected lobe.
 - **The clusters cap accuracy.** At K=128, the best possible cluster choice on calibration cases is about 56, and the final calibration score (53.1) is close to it. Further gains need better clusters, not only better naming.
 - **The distillation head adds little over frozen features so far.** The cluster ceilings differ by about 1–2 points in either direction (table above). Running frozen + position through the full final pipeline is the outstanding ablation.
