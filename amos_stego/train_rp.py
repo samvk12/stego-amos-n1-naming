@@ -103,7 +103,48 @@ def parse(kind):
         return "rp-pos", float(kind[len("rp-pos-"):]) if len(kind) > len("rp-pos") else 0.5
     if kind.startswith("rp-bd"):    # 'rp-bd-0.5' -> beta 0.5 (boundary-aware RP-MSE)
         return "rp-bd", float(kind[len("rp-bd-"):]) if len(kind) > len("rp-bd") else 0.5
+    if kind.startswith("rp-fp"):    # 'rp-fp-1' -> mu 1 (local feature-relation preservation)
+        return "rp-fp", float(kind[len("rp-fp-"):]) if len(kind) > len("rp-fp") else 1.0
     return kind, 0.0
+
+
+COLLAPSE_WEIGHT = 1.0  # extra weight when the head makes a pair MORE similar than BiomedCLIP
+
+
+def preservation_loss(head, arrays, bodies, rows, ids, rng):
+    """Local feature-relation preservation on neighbouring body patches: the head's cosine
+    must match BiomedCLIP's cosine (no intensity, no labels). Half of the pairs are sampled
+    in proportion to how different BiomedCLIP considers them (1 - cosine), and errors where
+    the head makes a pair more similar than BiomedCLIP does (collapse) are weighted extra."""
+    ti, tj = [], []
+    for i in ids:
+        c, z = rows[i]
+        tok = np.asarray(arrays[c][z], np.float32)
+        t = tok / np.linalg.norm(tok, axis=1, keepdims=True)
+        body = np.asarray(bodies[c][z], bool).reshape(28, 28)
+        cand_a, cand_b = [], []
+        for dr, dc in boundary.NEIGHBOURS:
+            r, col = np.nonzero(body)
+            r2, c2 = r + dr, col + dc
+            keep = (r2 >= 0) & (r2 < 28) & (c2 >= 0) & (c2 < 28)
+            r, col, r2, c2 = r[keep], col[keep], r2[keep], c2[keep]
+            keep = body[r2, c2]
+            cand_a.append((r * 28 + col)[keep]); cand_b.append((r2 * 28 + c2)[keep])
+        a, b = np.concatenate(cand_a), np.concatenate(cand_b)
+        if not len(a):
+            continue
+        half = NB_PAIRS // 2
+        pick = rng.choice(len(a), half, replace=len(a) < half)
+        w = np.clip(1 - (t[a] * t[b]).sum(1), 1e-6, None)
+        pick = np.concatenate([pick, rng.choice(len(a), half, replace=True, p=w / w.sum())])
+        ti.append(tok[a[pick]]); tj.append(tok[b[pick]])
+    ti = F.normalize(torch.from_numpy(np.concatenate(ti)), dim=1)
+    tj = F.normalize(torch.from_numpy(np.concatenate(tj)), dim=1)
+    target = (ti * tj).sum(1)
+    zi = F.normalize(head.cluster2(head.dropout(ti[..., None, None]))[..., 0, 0], dim=1)
+    zj = F.normalize(head.cluster2(head.dropout(tj[..., None, None]))[..., 0, 0], dim=1)
+    err = (zi * zj).sum(1) - target
+    return (err ** 2 + COLLAPSE_WEIGHT * torch.relu(err) ** 2).mean()
 
 
 def boundary_loss(head, arrays, evidence, rows, ids, rng, beta):
@@ -140,7 +181,7 @@ def boundary_loss(head, arrays, evidence, rows, ids, rng, beta):
 
 def train_fold(fold, train_cases, cache, out, kind, updates=None, boundary_dir=None):
     kind, alpha = parse(kind)
-    assert kind in ("rp-kl", "rp-mse", "rp-pos", "rp-bd")
+    assert kind in ("rp-kl", "rp-mse", "rp-pos", "rp-bd", "rp-fp")
     dest = Path(out) / f"fold{fold}"
     ck, rec = dest / "final.pt", dest / "receipt.json"
     if rec.exists():
@@ -195,12 +236,16 @@ def train_fold(fold, train_cases, cache, out, kind, updates=None, boundary_dir=N
             if pos:
                 x = torch.cat([x, positions.encoding(p)[..., None, None]], dim=1)
             z = F.normalize(head.cluster2(x)[..., 0, 0], dim=1)
-            loss = relation_loss(t, z, "rp-mse" if kind == "rp-bd" else kind, p if pos else None, alpha if pos else 0.0)
+            loss = relation_loss(t, z, "rp-mse" if kind in ("rp-bd", "rp-fp") else kind, p if pos else None, alpha if pos else 0.0)
             entry = dict(step=step, relation=float(loss.detach()))
             if kind == "rp-bd":
                 lb = boundary_loss(head, arrays, evidence, rows, ids, rng, alpha)
                 loss = loss + lb
                 entry["boundary"] = float(lb.detach())
+            if kind == "rp-fp":
+                lp = preservation_loss(head, arrays, bodies, rows, ids, rng)
+                loss = loss + alpha * lp
+                entry["preservation"] = float(lp.detach())
             assert torch.isfinite(loss)
             optim.zero_grad(set_to_none=True); loss.backward(); optim.step()
             entry["loss"] = float(loss.detach())
@@ -213,7 +258,7 @@ def train_fold(fold, train_cases, cache, out, kind, updates=None, boundary_dir=N
                                    labels_opened=0, seconds=time.monotonic() - start,
                                    initial_monitor=monitors[0], final_monitor=monitors[-1]), indent=2))
     m = monitors[-1]
-    print(f"{kind}{'-' + str(alpha) if kind in ('rp-pos', 'rp-bd') else ''} fold {fold}: {steps} updates, relation r {monitors[0]['relation_r']:.3f} -> {m['relation_r']:.3f}, "
+    print(f"{kind}{'-' + str(alpha) if kind in ('rp-pos', 'rp-bd', 'rp-fp') else ''} fold {fold}: {steps} updates, relation r {monitors[0]['relation_r']:.3f} -> {m['relation_r']:.3f}, "
           f"code_std {m['code_std']:.4f}", flush=True)
     return ck
 
