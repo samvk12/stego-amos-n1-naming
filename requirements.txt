@@ -11,3 +11,5 @@ scipy
 scikit-learn
 threadpoolctl
 pillow
+scikit-image>=0.22
+matplotlib

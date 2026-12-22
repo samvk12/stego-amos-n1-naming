@@ -2,7 +2,7 @@
 
 Annotation-free liver and spleen segmentation on AMOS CT:
 
-**frozen BiomedCLIP → relation-preserving distillation head → position-aware K-means → text-prompt cluster naming → refinement**
+**frozen BiomedCLIP → relation-preserving distillation head → position-aware K-means → text-prompt cluster naming → neighbourhood-aware (3D MRF) cluster assignment → refinement**
 
 - **No labels, no pseudo-labels.** Masks are built without annotations. BiomedCLIP's text prompts are used only to decide which clusters are liver and which are spleen.
 - **Where labels are used:** only to choose settings on held-out calibration cases, and to score the evaluation cases.
@@ -12,15 +12,18 @@ Annotation-free liver and spleen segmentation on AMOS CT:
 
 20 AMOS evaluation cases (4 per original fold, never used for tuning; 5-fold out-of-fold; every third slice; IoU and Dice pooled per case). mIoU and mean Dice average liver and spleen.
 
-| Liver IoU / Dice | Spleen IoU / Dice | **mIoU** | **mean Dice** |
-|---:|---:|---:|---:|
-| 61.13 / 74.78 | 50.95 / 65.79 | **56.04** | **70.29** |
+| Cluster assignment | Liver IoU / Dice | Spleen IoU / Dice | **mIoU** | **mean Dice** | Boundary F1 |
+|---|---:|---:|---:|---:|---:|
+| **3D contrast-sensitive MRF (final)** | **64.87 / 77.58** | **53.07 / 67.69** | **58.97** | **72.64** | **31.14** |
+| nearest-centre K-means (previous final) | 61.13 / 74.78 | 50.95 / 65.79 | 56.04 | 70.29 | 24.06 |
+
+The MRF improves every one of the 20 evaluation cases: +2.93 mIoU, 95% CI +2.25 to +3.62 (paired bootstrap over cases). Boundary F1 counts predicted and true organ edges as matched within 2 pixels.
 
 For comparison, the starting point (the original N1 design with a STEGO head, K=32 and one cluster per organ) scored mIoU 29.88 / mean Dice 39.99 on 10 of these cases.
 
-![Final pipeline examples](results/figures/final_pipeline_examples.png)
+![Final pipeline examples](results/figures/mrf_pipeline_examples.png)
 
-Columns: raw CT, ground truth, prediction, and the K=128 cluster map with the text-named clusters outlined. Rows 1–3 are typical and good cases. Row 4 (fold 4) is a failure case, discussed under [Known gaps](#known-gaps).
+Columns: raw CT, ground truth, the K-means assignment, the 3D MRF assignment, and the MRF cluster map with the text-named clusters outlined. Rows 1–3 are good and typical cases. Row 4 (fold 4) is a failure case, discussed under [Known gaps](#known-gaps). The figure regenerates each case and checks it against the saved per-case IoU before plotting.
 
 ## Quick start
 
@@ -45,7 +48,7 @@ Reproduce the headline result (25 cases: 5 per fold, of which 4 are scored and 1
 Draw the figure:
 
 ```bash
-.venv/bin/python -m amos_stego.visualize_final --work work25 --case amos_0038:78 --case amos_0009:36 --case amos_0006:78 --case amos_0051:78
+.venv/bin/python -m amos_stego.visualize_mrf --work work25 --case amos_0040 --case amos_0018 --case amos_0087 --case amos_0051
 ```
 
 **What the run does:**
@@ -72,8 +75,13 @@ Draw the figure:
    - **Scoring:** the embeddings are compared with 16 fixed prompts (`splits/prompt_contract.json`) and z-scored across clusters.
    - **Assignment:** each cluster leans to liver or spleen, whichever z-score is higher, and joins that organ if its z-score passes τ. Thresholds are per organ: liver 1.5, spleen 2.5.
    - **Constraints:** liver and spleen never share a cluster, and patches outside the body are background.
-6. **Refinement** (`refine.py`, label-free, fixed in advance):
-   - **56×56 grid:** four 448 crops shifted by half a patch are interleaved into a 56×56 token grid. Heads, centres and names are reused unchanged.
+6. **56×56 grid** (`refine.py`): four 448 crops shifted by half a patch are interleaved into a 56×56 token grid. Heads, centres and names are reused unchanged.
+7. **Neighbourhood-aware cluster assignment** (`neighbourhood.py`, label-free): instead of assigning each cell to its nearest centre independently, a contrast-sensitive Potts MRF is solved by ICM, starting from the K-means labels.
+   - **Energy:** Σ(1 − cosine to the chosen centre) + γ·Σ w_ij·[labels differ].
+   - **Neighbour weights:** w_ij = exp(−ΔI²/2σ²), with I the cell's mean windowed CT intensity and σ 0.05, so labels may change where the intensity changes.
+   - **Neighbours:** the 8 in-plane cells, plus the same cell on the adjacent scored slices with weight w3d (3D).
+   - **Settings:** γ = 0.8, w3d = 4.0.
+8. **Refinement** (`refine.py`, label-free, fixed in advance):
    - **Guided-filter rendering:** organ masks are smoothed with the CT slice as guide (box 17 px, ε 0.01, threshold 0.5).
    - **Cleanup:** per-slice hole filling, then the largest 3D connected component per organ.
 
@@ -108,6 +116,23 @@ Position helps only when added at the clustering step. Inside the distillation t
 
 **Refinement:** the full refinement scored best on calibration cases too (53.1, against 47.7–51.3 for the partial variants).
 
+**Cluster assignment.** Three label-free neighbourhood methods replaced the nearest-centre assignment, with heads, centres and names unchanged:
+- **Edge-preserving smoothing:** codes averaged over a 5×5 window, weighted by code and CT-intensity similarity.
+- **The contrast-sensitive MRF** (step 7).
+- **CT SLIC superpixels:** each region takes its best average cluster.
+
+A first grid of 22 settings on the calibration cases gave K-means 53.11, smoothing 54.19, MRF 55.82 (γ 0.4, w3d 1.0) and superpixels 51.69. The best MRF sat at the grid's edge, so a second, stronger MRF grid was run, also on calibration cases. It chose γ 0.8, w3d 4.0 (57.44); at w3d 4.0 the score is flat across γ 0.4–1.6 (57.3–57.4). The decision to run the second grid was made after seeing the first grid's evaluation result, but its values were chosen on calibration cases only.
+
+| Assignment (20 evaluation cases) | mIoU | mean Dice | Boundary F1 | Δ mIoU vs K-means [95% CI] | Cases better |
+|---|---:|---:|---:|---:|---:|
+| K-means | 56.04 | 70.29 | 24.06 | — | — |
+| Edge-preserving smoothing | 56.26 | 70.43 | 26.41 | +0.22 [−0.16, +0.61] | 10/20 |
+| CT superpixels | 53.97 | 68.54 | 28.04 | −2.07 [−2.84, −1.27] | 3/20 |
+| MRF, γ 0.4, w3d 1.0 (first grid) | 57.81 | 71.68 | 29.37 | +1.77 [+0.85, +2.64] | 17/20 |
+| **MRF, γ 0.8, w3d 4.0 (final)** | **58.97** | **72.64** | **31.14** | **+2.93 [+2.25, +3.62]** | **20/20** |
+
+The gain is mostly on the liver (+3.7 IoU; liver boundary F1 17 → 29): agreement with adjacent slices removes cluster flicker that fragmented the liver. Superpixels hurt because regions of similar intensity merge organs with neighbouring tissue. All tables are in `results/neighbourhood/`.
+
 ## Results step by step (20 evaluation cases)
 
 | Step | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice |
@@ -116,7 +141,8 @@ Position helps only when added at the clustering step. Inside the distillation t
 | + per-organ τ | 56.35 / 71.19 | 43.88 / 59.58 | 50.11 | 65.38 |
 | + guided rendering | 59.62 / 73.76 | 48.53 / 63.80 | 54.08 | 68.78 |
 | + 3D cleanup | 59.90 / 73.86 | 48.94 / 64.16 | 54.42 | 69.01 |
-| **+ 56×56 fine grid (final)** | **61.13 / 74.78** | **50.95 / 65.79** | **56.04** | **70.29** |
+| + 56×56 fine grid | 61.13 / 74.78 | 50.95 / 65.79 | 56.04 | 70.29 |
+| **+ 3D MRF cluster assignment (final)** | **64.87 / 77.58** | **53.07 / 67.69** | **58.97** | **72.64** |
 
 Detailed outputs are in `results/pos_calibrated/`:
 - selection tables and cluster ceilings
@@ -125,15 +151,22 @@ Detailed outputs are in `results/pos_calibrated/`:
 
 ## Known gaps
 
-- **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.
+- **Fold 4 fails on liver** (32–47 liver IoU on all four evaluation cases, even with the MRF).
+  - **Not a scan-type problem.** Aorta HU shows three of the four are non-contrast scans, but non-contrast cases in other folds score 69–78 liver IoU, and fold 4's contrast-enhanced amos_0059 also fails.
+  - **A fold-level model problem.** Fold 4's clusters have the lowest liver ceiling of any fold (54.8 on calibration, against 66–74), and text naming then picks only a small posterior part of the liver.
 - **Parts of the liver are missed.** The left lobe and the front of the liver often fall into clusters that text naming doesn't select. The largest-component cleanup can also drop a separately connected lobe.
 - **The clusters cap accuracy.** At K=128, the best possible cluster choice on calibration cases is about 56, and the final calibration score (53.1) is close to it. Further gains need better clusters, not only better naming.
-- **The distillation head adds little over frozen features so far.** The cluster ceilings differ by about 1–2 points in either direction (table above). Running frozen + position through the full final pipeline is the outstanding ablation.
+- **The distillation head adds little over frozen features.** The cluster ceilings differ by about 1–2 points in either direction (table above). Frozen + position through the full K-means pipeline scored 54.83 mIoU against RP-MSE's 56.04 (−1.22, 95% CI −3.54 to +1.04); details are on the `boundary-aware` branch.
 - **Evidence limits:**
-  - Per-organ thresholds were proposed after seeing stage-2 evaluation numbers (their values were still chosen on calibration cases).
+  - Per-organ thresholds were proposed after seeing stage-2 evaluation numbers, and the second MRF grid after seeing the first grid's evaluation result. In both cases the values were still chosen on calibration cases.
   - It's one seed, 20 evaluation cases from the AMOS development set, every third slice, and the locked AMOS test set hasn't been used.
 
 ## Earlier experiments
+
+**Experiments kept on their own branches** (not part of this pipeline):
+- **`boundary-aware`:** a head trained so that neighbouring patches separated by CT intensity edges get different codes. No gain over RP-MSE (53.30 mIoU on the full pipeline).
+- **`feature-preservation`:** an audit of whether the head erases distinctions BiomedCLIP makes between neighbouring patches. It doesn't (r = 0.99); BiomedCLIP itself separates organ edges less well than CT intensity.
+- **`neighbourhood-clustering`:** the development history of the MRF step now on `main`.
 
 ### Starting point: N1 with a STEGO head (10 cases, 2 per fold)
 

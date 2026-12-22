@@ -213,6 +213,9 @@ def summarize(rows):
              spleen_iou=m("spleen_iou"), spleen_dice=m("spleen_dice"))
     s["miou_liver_spleen"] = (s["liver_iou"] + s["spleen_iou"]) / 2
     s["mean_dice_liver_spleen"] = (s["liver_dice"] + s["spleen_dice"]) / 2
+    if "liver_bf1" in rows[0]:
+        s["liver_bf1"], s["spleen_bf1"] = m("liver_bf1"), m("spleen_bf1")
+        s["mean_bf1"] = (s["liver_bf1"] + s["spleen_bf1"]) / 2
     if "liver_iou_body" in rows[0]:
         b = {k: m(f"{k}_body") for k in ("liver_iou", "liver_dice", "spleen_iou", "spleen_dice")}
         b["miou_liver_spleen"] = (b["liver_iou"] + b["spleen_iou"]) / 2

@@ -12,6 +12,11 @@ choose settings, labels of evaluation cases only score):
     N1 text-prompt naming of several clusters per organ (n1.run_calibrated)
  4. per-organ naming thresholds chosen on calibration cases (n1.rescore_per_organ)
  5. 56x56 fine features, guided rendering and 3D cleanup (refine.evaluate)
+ 6. neighbourhood-aware cluster assignment (neighbourhood.py): the K-means
+    nearest-centre assignment is replaced by a 3D contrast-sensitive Potts MRF;
+    its settings (and the choice of MRF over edge-preserving smoothing and CT
+    superpixels) are chosen on calibration cases in two grids, then the choice
+    is scored once on the evaluation cases
 Per fold, the first --n-eval cases are evaluation cases and the rest calibration.
 """
 import argparse
@@ -20,7 +25,7 @@ from pathlib import Path
 
 import torch
 
-from . import data, features, n1, refine, train_rp
+from . import data, features, n1, neighbourhood, refine, train_rp
 
 
 def main():
@@ -48,10 +53,16 @@ def main():
     stages = refine.evaluate(folds, a.n_eval, work, a.k, a.lam, "rp-mse", work / "fine")
     report = dict(shared_threshold=shared["eval"], per_organ_threshold=per_organ["eval"], refinement=stages)
     (out / "final_report.json").write_text(json.dumps(report, indent=2))
-    final = stages["R3 56x56 + guided + 3D cleanup"]
-    print(f"FINAL (evaluation cases): liver {final['liver_iou']:.2f}/{final['liver_dice']:.2f}  "
+    kmeans = stages["R3 56x56 + guided + 3D cleanup"]
+    print(f"K-means assignment (evaluation cases): mIoU {kmeans['miou_liver_spleen']:.2f}  "
+          f"mean Dice {kmeans['mean_dice_liver_spleen']:.2f}", flush=True)
+    neighbourhood.main(work)        # first grid: smoothing / MRF / superpixels, chosen on calibration
+    neighbourhood.extend_mrf(work)  # second, stronger MRF grid, chosen on calibration
+    final = json.loads((work / "neighbourhood_mrf_extended.json").read_text())["summary"]
+    print(f"FINAL (evaluation cases, 3D MRF assignment): liver {final['liver_iou']:.2f}/{final['liver_dice']:.2f}  "
           f"spleen {final['spleen_iou']:.2f}/{final['spleen_dice']:.2f}  "
-          f"mIoU {final['miou_liver_spleen']:.2f}  mean Dice {final['mean_dice_liver_spleen']:.2f}", flush=True)
+          f"mIoU {final['miou_liver_spleen']:.2f}  mean Dice {final['mean_dice_liver_spleen']:.2f}  "
+          f"boundary F1 {final['mean_bf1']:.2f}", flush=True)
 
 
 if __name__ == "__main__":
