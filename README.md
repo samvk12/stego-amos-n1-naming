@@ -184,6 +184,29 @@ python -m amos_stego.final --work work25 --base frozen
 
 Outputs are in `results/boundary_aware/`.
 
+## Audit: does the head lose BiomedCLIP's information?
+
+**Question:** does the segmentation head make neighbouring patches similar when BiomedCLIP's own embeddings tell them apart (lost information)?
+
+**Method** (`audit.py`): compare BiomedCLIP's cosine with the head's cosine for every pair of neighbouring body patches on the 5 calibration cases. The edge diagnostics use calibration labels only.
+
+| | Frozen BiomedCLIP | RP-MSE head | Boundary-aware head (β=0.25) |
+|---|---:|---:|---:|
+| Correlation of head vs BiomedCLIP similarity, neighbour pairs | 1.000 | 0.990 | 0.918 |
+| Correlation, random pairs | 1.000 | 0.995 | 0.940 |
+| Lost distinctions (BiomedCLIP's most-separated pairs that the head ranks as similar) | 0% | 0% | 0% |
+| Liver / spleen edge AUC from similarity | 0.843 / 0.752 | 0.837 / 0.740 | 0.881 / 0.813 |
+| Liver / spleen edge AUC from CT intensity evidence | 0.929 / 0.912 | | |
+| Liver-edge pairs split into different clusters | 67.8% | 68.7% | 78.2% |
+| Spleen-internal pairs kept in the same cluster | 63.0% | 62.9% | 58.7% |
+
+**Findings:**
+- **The RP-MSE head doesn't lose BiomedCLIP's local distinctions.** It keeps them at r = 0.99 with no lost distinctions. (The original STEGO head did lose information: r = 0.71.)
+- **The limit is the backbone.** BiomedCLIP's patch features separate organ edges less well than raw CT intensity, so no head trained only to preserve them can recover that.
+- **The boundary-aware head trades one gain for a loss.** It splits more liver edges correctly, but also breaks up the spleen's interior, which matches its lower spleen score.
+
+**A local feature-relation preservation head was implemented but not evaluated** (`rp-fp-<μ>` in `train_rp.py`). It adds to RP-MSE a neighbour-pair term matching BiomedCLIP's cosine, samples half the pairs by BiomedCLIP dissimilarity, and penalises collapse extra. Given the audit, training was stopped after 3 of 5 folds (relation r 0.993–0.994, the same as RP-MSE), and no segmentation result was produced. Numbers are in `results/feature_preservation/audit.json`.
+
 ## Known gaps
 
 - **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.

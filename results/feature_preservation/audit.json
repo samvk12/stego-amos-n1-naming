@@ -1,0 +1,60 @@
+{
+  "scope": "5 calibration cases (labels used only for the edge diagnostics)",
+  "arms": {
+    "frozen": {
+      "pairs": 445964,
+      "r_local": 0.9999999999974382,
+      "r_global": 0.99999999999928,
+      "lost_distinctions": 0.0,
+      "auc_edge_liver_biomedclip": 0.8431101043685716,
+      "auc_edge_liver_head": 0.8431098449177573,
+      "auc_edge_liver_intensity": 0.9294051198514168,
+      "liver_edge_split": 0.6780881711043213,
+      "liver_internal_kept": 0.6950178320544689,
+      "liver_edge_pairs": 9164,
+      "auc_edge_spleen_biomedclip": 0.7515850599275294,
+      "auc_edge_spleen_head": 0.7515851373532784,
+      "auc_edge_spleen_intensity": 0.9119385084703768,
+      "spleen_edge_split": 0.6970212765957446,
+      "spleen_internal_kept": 0.6302765647743813,
+      "spleen_edge_pairs": 4700
+    },
+    "rp-mse": {
+      "pairs": 445964,
+      "r_local": 0.9899583755448313,
+      "r_global": 0.9949920153883498,
+      "lost_distinctions": 0.0,
+      "auc_edge_liver_biomedclip": 0.8431101043685716,
+      "auc_edge_liver_head": 0.8367630411654569,
+      "auc_edge_liver_intensity": 0.9294051198514168,
+      "liver_edge_split": 0.6874727193365343,
+      "liver_internal_kept": 0.6920998595050254,
+      "liver_edge_pairs": 9164,
+      "auc_edge_spleen_biomedclip": 0.7515850599275294,
+      "auc_edge_spleen_head": 0.7404680386509337,
+      "auc_edge_spleen_intensity": 0.9119385084703768,
+      "spleen_edge_split": 0.7251063829787234,
+      "spleen_internal_kept": 0.62882096069869,
+      "spleen_edge_pairs": 4700
+    },
+    "rp-bd-0.25": {
+      "pairs": 445964,
+      "r_local": 0.9182506981501267,
+      "r_global": 0.9404194408736049,
+      "lost_distinctions": 0.0,
+      "auc_edge_liver_biomedclip": 0.8431101043685716,
+      "auc_edge_liver_head": 0.8807398362620064,
+      "auc_edge_liver_intensity": 0.9294051198514168,
+      "liver_edge_split": 0.7819729375818419,
+      "liver_internal_kept": 0.6857235491192046,
+      "liver_edge_pairs": 9164,
+      "auc_edge_spleen_biomedclip": 0.7515850599275294,
+      "auc_edge_spleen_head": 0.812865681811143,
+      "auc_edge_spleen_intensity": 0.9119385084703768,
+      "spleen_edge_split": 0.8353191489361702,
+      "spleen_internal_kept": 0.5869723435225619,
+      "spleen_edge_pairs": 4700
+    }
+  },
+  "rp_fp_training": "stopped by request after 3 of 5 folds of mu=1 (relation r 0.993-0.994); no segmentation result"
+}
