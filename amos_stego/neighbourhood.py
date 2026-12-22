@@ -228,5 +228,29 @@ def main(work="work25"):
                                                                        overall_choice=overall["name"], summary=summary, rows=ev), indent=2))
 
 
+def extend_mrf(work="work25", gammas=(0.4, 0.8, 1.6), w3ds=(1.0, 2.0, 4.0)):
+    """Second, stronger MRF grid (the first grid's best sat at its edge): choose on calibration
+    cases only, then score the choice once on evaluation cases against K-means."""
+    torch.use_deterministic_algorithms(False); torch.set_num_threads(4)
+    work = Path(work)
+    variants = [dict(name=f"mrf gamma={g} w3d={w}", family="mrf", kind="mrf", params=dict(gamma=g, w3d=w)) for g in gammas for w in w3ds]
+    cal = evaluate(work, variants, roles=("calib",))
+    table = {v["name"]: miou([r for r in cal if r["variant"] == v["name"]]) for v in variants}
+    best = max(variants, key=lambda v: table[v["name"]])
+    prev = json.loads((work / "neighbourhood_evaluation.json").read_text())
+    base = {r["case"]: (r["liver_iou"] + r["spleen_iou"]) / 2 for r in prev["rows"] if r["variant"] == "kmeans"}
+    ev = evaluate(work, [best], roles=("eval",))
+    s = n1.summarize(ev)
+    d = np.array([(r["liver_iou"] + r["spleen_iou"]) / 2 - base[r["case"]] for r in ev]) * 100
+    rng = np.random.default_rng(0)
+    bs = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(10000)]
+    s.update(calib_miou=table[best["name"]], delta_vs_kmeans=float(d.mean()),
+             ci95=[float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], better_cases=int((d > 0).sum()))
+    (work / "neighbourhood_mrf_extended.json").write_text(json.dumps(dict(calibration_table=table, chosen=best["name"], summary=s,
+                                                                         calibration_rows=cal, rows=ev), indent=2))
+    print(f"EVAL {best['name']}: mIoU {s['miou_liver_spleen']:.2f} Dice {s['mean_dice_liver_spleen']:.2f} BF1 {s['mean_bf1']:.2f}", flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    extend_mrf() if "--extend-mrf" in sys.argv else main()

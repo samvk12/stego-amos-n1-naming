@@ -207,6 +207,45 @@ Outputs are in `results/boundary_aware/`.
 
 **A local feature-relation preservation head was implemented but not evaluated** (`rp-fp-<μ>` in `train_rp.py`). It adds to RP-MSE a neighbour-pair term matching BiomedCLIP's cosine, samples half the pairs by BiomedCLIP dissimilarity, and penalises collapse extra. Given the audit, training was stopped after 3 of 5 folds (relation r 0.993–0.994, the same as RP-MSE), and no segmentation result was produced. Numbers are in `results/feature_preservation/audit.json`.
 
+## Experiment: neighbourhood-aware cluster assignment
+
+**Idea:** instead of assigning each patch to its nearest K-means centre independently, use its neighbours. The RP-MSE head, the fold's K=128 centres and the text-assigned names stay unchanged; only the assignment step changes (`neighbourhood.py`). All methods are label-free, and CT intensity is used as an edge guide because the information-loss audit showed it separates organ edges better than BiomedCLIP features.
+
+| Family | Method |
+|---|---|
+| Edge-preserving smoothing | each patch's code is averaged over a 5×5 window, weighted by distance, code similarity and CT-intensity similarity, then assigned |
+| **Contrast-sensitive MRF** | Potts energy: cost of each cluster (1 − cosine), plus γ × a penalty for disagreeing with neighbours. The penalty is weighted by exp(−ΔI²/2σ²), so labels may change at intensity edges. Neighbours are the 8 in-plane cells, plus the same cell on the adjacent scored slices (3D, weight w3d). Solved by ICM from the K-means labels. |
+| CT superpixels | SLIC regions of the CT slice inside the body; each region takes the cluster with the highest average score |
+
+**Selection, on calibration cases only:** a first grid of 22 settings (the K-means baseline, 4 smoothing, 12 MRF and 6 superpixel settings; `results/neighbourhood/neighbourhood_calibration.json`), then a second, stronger MRF grid, because the first grid's best MRF sat at its edge. Final MRF: γ=0.8, w3d=4.0, calibration mIoU 57.44 against 53.11 for K-means. At w3d=4.0, the score is flat across γ = 0.4–1.6 (57.3–57.4), but w3d is still the grid's largest value.
+
+**Results on the 20 evaluation cases** (same pipeline otherwise: guided rendering on the 56×56 grid plus 3D cleanup; the CI is a paired bootstrap over cases):
+
+| Assignment | Liver IoU / Dice | Spleen IoU / Dice | mIoU | mean Dice | Boundary F1 (liver / spleen) | Δ mIoU vs K-means [95% CI] | Cases better |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| K-means (`main`) | 61.13 / 74.78 | 50.95 / 65.79 | 56.04 | 70.29 | 24.06 (17.0 / 31.1) | — | — |
+| Edge-preserving smoothing | 61.66 / 75.17 | 50.87 / 65.69 | 56.26 | 70.43 | 26.41 (19.5 / 33.4) | +0.22 [−0.16, +0.61] | 10/20 |
+| CT superpixels | 59.30 / 73.35 | 48.64 / 63.73 | 53.97 | 68.54 | 28.04 (23.5 / 32.6) | −2.07 [−2.84, −1.27] | 3/20 |
+| MRF, γ 0.4, w3d 1.0 (first grid) | 64.22 / 77.10 | 51.41 / 66.25 | 57.81 | 71.68 | 29.37 (29.2 / 29.6) | +1.77 [+0.85, +2.64] | 17/20 |
+| **MRF, γ 0.8, w3d 4.0 (final)** | **64.87 / 77.58** | **53.07 / 67.69** | **58.97** | **72.64** | **31.14** | **+2.93 [+2.25, +3.62]** | **20/20** |
+
+**Conclusions:**
+- **The 3D contrast-sensitive MRF is the first change whose gain is clearly beyond noise.** It improves all 20 evaluation cases, mostly on the liver (+3.7 IoU; liver boundary F1 17 → 29), and also the spleen (+2.1).
+- **The 3D links matter most.** Agreement with the same position on adjacent slices removes cluster flicker inside organs, which was fragmenting the liver.
+- **Superpixels hurt.** Single-intensity regions merge organs with neighbouring tissue of similar density.
+
+Reproduce, after `python -m amos_stego.final --work work25` has produced the baseline:
+
+```bash
+python -m amos_stego.neighbourhood
+```
+
+```bash
+python -m amos_stego.neighbourhood --extend-mrf
+```
+
+Outputs are in `results/neighbourhood/`.
+
 ## Known gaps
 
 - **Fold 4 fails on liver.** All four of its evaluation cases score 30–44 liver IoU. Their scans look non-contrast (no bright vessels; liver, spleen and muscle at similar grey levels), so clusters mix the liver with surrounding tissue. This is a hypothesis from the images; the contrast phase hasn't been checked.
